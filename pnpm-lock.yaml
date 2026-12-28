@@ -48,6 +48,9 @@ importers:
       bumpp:
         specifier: ^12.3.0
         version: 12.3.0
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
       oxfmt:
         specifier: ^0.83.0
         version: 0.83.0
