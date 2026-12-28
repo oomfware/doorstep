@@ -1,9 +1,9 @@
 import GLib from 'gi://GLib';
 
+import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
 import { pathExists, readTextFile } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
 
-import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from './applied-state.ts';
 import { requestChange } from './privileged.ts';
 import { readImage } from './read-image.ts';
 import type { ImageData } from './requests.ts';

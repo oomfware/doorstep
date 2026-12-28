@@ -13,22 +13,19 @@ import {
 	installDconfProfile,
 } from '../greeter/dconf-profile.ts';
 import { EXTENSION_UUID, isExtensionInstalled, needsExtension } from '../greeter/extension.ts';
+import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
 import { pathExists, pathInRoot, readFile, removeFile, writeFile } from '../lib/fs.ts';
 import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
 
 import {
 	APPLIED_STATE_FILE,
-	IMAGES,
-	IMAGE_IDS,
 	computeChecksum,
 	findOriginalAutomaticLogin,
 	ownsAutomaticLogin,
 	readAppliedState,
 	renderFiles,
 	toAppliedSettings,
-	usesImage,
 	type AppliedState,
-	type ImageId,
 } from './applied-state.ts';
 
 /** Path where GNOME 49+ reads the system-wide monitor configuration, including for the login screen. */

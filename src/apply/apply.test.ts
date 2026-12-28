@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { readAutomaticLoginUser } from '../greeter/custom-conf.ts';
 import { DCONF_PROFILE_FILE, DCONF_SETTINGS_FILE } from '../greeter/dconf-profile.ts';
-import { BACKGROUND_FILE, LOGO_FILE } from '../greeter/dconf.ts';
 import { GREETER_CONFIG_FILE, GREETER_STYLESHEET_FILE } from '../greeter/extension.ts';
+import { BACKGROUND_FILE, LOGO_FILE } from '../greeter/images.ts';
 import { listDirectory, pathExists, readTextFile, removeFile, writeFile } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
 import { useTempDir } from '../test-utils.ts';

@@ -13,30 +13,19 @@ import {
 	isDatabaseCompiled,
 	isDconfProfileInstalled,
 } from '../greeter/dconf-profile.ts';
-import { BACKGROUND_FILE, LOGO_FILE, readStockDconfSettings, renderDconf } from '../greeter/dconf.ts';
+import { readStockDconfSettings, renderDconf } from '../greeter/dconf.ts';
 import {
 	GREETER_CONFIG_FILE,
 	GREETER_STYLESHEET_FILE,
 	renderGreeterConfig,
 	renderGreeterStylesheet,
 } from '../greeter/extension.ts';
+import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
 import { pathExists, pathInRoot, readFile, readTextFile, readTextFileIfExists } from '../lib/fs.ts';
 import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
 
 /** Path of the record of what was last applied. */
 export const APPLIED_STATE_FILE = '/etc/doorstep/applied.json';
-
-/** Installed path and related settings for each image. */
-export const IMAGES = {
-	background: { typeId: 'backgroundType', settingId: 'backgroundImage', installedFile: BACKGROUND_FILE },
-	logo: { typeId: 'logoType', settingId: 'logoImage', installedFile: LOGO_FILE },
-} as const;
-
-/** Images installed for the login screen. */
-export type ImageId = keyof typeof IMAGES;
-
-/** Every image that can be installed. */
-export const IMAGE_IDS: readonly ImageId[] = ['background', 'logo'];
 
 /** Record of what was last applied. */
 export interface AppliedState {
@@ -49,16 +38,6 @@ export interface AppliedState {
 	/** automatic login keys from before Doorstep changed them, or null if it did not */
 	originalAutomaticLogin: AutomaticLogin | null;
 }
-
-/**
- * Check whether an image is used by the settings.
- *
- * @param settings settings to inspect
- * @param image image to look for
- * @returns whether the image has to be installed
- */
-export const usesImage = (settings: Settings, image: ImageId): boolean =>
-	settings[IMAGES[image].typeId] === 'image';
 
 /**
  * Reduce settings to those that affect the login screen, with image paths pointing at the installed copies.

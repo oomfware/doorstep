@@ -18,12 +18,7 @@ import type { Settings } from '../settings/settings.ts';
 
 import { EXTENSION_UUID, needsExtension } from './extension.ts';
 import { readGreeterValue } from './greeter-values.ts';
-
-/** Path the background image is installed to. */
-export const BACKGROUND_FILE = '/etc/doorstep/background';
-
-/** Path the logo image is installed to. */
-export const LOGO_FILE = '/etc/doorstep/logo';
+import { BACKGROUND_FILE, LOGO_FILE } from './images.ts';
 
 /** Values used for a custom background unless changed. */
 export const STOCK_BACKGROUND = { fit: 'zoom', color: '#282828' } as const;
