@@ -1,4 +1,10 @@
+import GLib from 'gi://GLib';
+
+import { pathExists } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
+
+/** UUID of the shell extension that styles the login screen. */
+export const EXTENSION_UUID = 'doorstep@oomfware.dev';
 
 /** Path of the configuration read by the login screen extension. */
 export const GREETER_CONFIG_FILE = '/etc/doorstep/greeter.json';
@@ -65,3 +71,15 @@ export const renderGreeterStylesheet = (settings: Settings): string | null => {
  */
 export const needsExtension = (settings: Settings): boolean =>
 	renderGreeterConfig(settings) !== null || renderGreeterStylesheet(settings) !== null;
+
+/**
+ * Check whether the shell extension is installed on the live system.
+ *
+ * @returns whether it exists in a directory that the login screen loads extensions from
+ */
+export const isExtensionInstalled = (): boolean =>
+	GLib.get_system_data_dirs().some((directory) =>
+		pathExists(
+			GLib.build_filenamev([directory, 'gnome-shell', 'extensions', EXTENSION_UUID, 'metadata.json']),
+		),
+	);

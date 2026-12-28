@@ -16,11 +16,8 @@ import {
 } from '../settings/dconf-keys.ts';
 import type { Settings } from '../settings/settings.ts';
 
-import { needsExtension } from './extension.ts';
+import { EXTENSION_UUID, needsExtension } from './extension.ts';
 import { readGreeterValue } from './greeter-values.ts';
-
-/** UUID of the shell extension that styles the login screen. */
-export const EXTENSION_UUID = 'doorstep@oomfware.dev';
 
 /** Path the background image is installed to. */
 export const BACKGROUND_FILE = '/etc/doorstep/background';

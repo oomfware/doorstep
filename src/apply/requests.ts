@@ -12,8 +12,7 @@ import {
 	compileDatabase,
 	installDconfProfile,
 } from '../greeter/dconf-profile.ts';
-import { EXTENSION_UUID } from '../greeter/dconf.ts';
-import { needsExtension } from '../greeter/extension.ts';
+import { EXTENSION_UUID, isExtensionInstalled, needsExtension } from '../greeter/extension.ts';
 import { pathExists, pathInRoot, readFile, removeFile, writeFile } from '../lib/fs.ts';
 import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
 
@@ -111,13 +110,6 @@ export const parseRequest = (contents: string): Request => {
 		}
 	}
 };
-
-const isExtensionInstalled = (): boolean =>
-	GLib.get_system_data_dirs().some((directory) =>
-		pathExists(
-			GLib.build_filenamev([directory, 'gnome-shell', 'extensions', EXTENSION_UUID, 'metadata.json']),
-		),
-	);
 
 const writeState = (root: string, state: AppliedState): void => {
 	const path = pathInRoot(root, APPLIED_STATE_FILE);
