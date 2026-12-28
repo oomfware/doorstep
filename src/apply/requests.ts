@@ -1,7 +1,8 @@
 import GLib from 'gi://GLib';
 
 import { IMAGE_IDS, type ImageId } from '../greeter/images.ts';
-import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
+import { isRecord } from '../lib/json.ts';
+import { parseSettings, type Settings } from '../settings/settings.ts';
 
 /** Image contents to install. */
 export interface ImageData {

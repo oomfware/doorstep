@@ -2,6 +2,7 @@ import GLib from 'gi://GLib';
 
 import { getErrorMessage } from '../lib/errors.ts';
 import { readTextFileIfExists, writeFile } from '../lib/fs.ts';
+import { isRecord } from '../lib/json.ts';
 
 import { DCONF_RANGES, isValidDconfValue, type DconfSettings } from './dconf-keys.ts';
 
@@ -100,15 +101,6 @@ const isCustomSettingId = (id: string): id is keyof CustomSettings => Object.has
 
 const isValidSetting = (id: string, value: unknown): boolean =>
 	isCustomSettingId(id) ? CUSTOM_VALIDATORS[id](value) : isValidDconfValue(id, value);
-
-/**
- * Check whether parsed JSON is an object.
- *
- * @param value parsed JSON
- * @returns whether the value is an object rather than an array, a primitive, or null
- */
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
  * Extract valid settings from untrusted data.

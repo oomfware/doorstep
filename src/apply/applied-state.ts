@@ -3,7 +3,8 @@ import GLib from 'gi://GLib';
 import type { AutomaticLogin } from '../greeter/custom-conf.ts';
 import { IMAGE_IDS, type ImageId } from '../greeter/images.ts';
 import { pathExists, pathInRoot, readTextFile, removeFile, writeFile } from '../lib/fs.ts';
-import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
+import { isRecord } from '../lib/json.ts';
+import { parseSettings, type Settings } from '../settings/settings.ts';
 
 /** Path of the record of what was last applied. */
 export const APPLIED_STATE_FILE = '/etc/doorstep/applied.json';
