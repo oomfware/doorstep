@@ -1,4 +1,5 @@
 import GdkPixbuf from 'gi://GdkPixbuf';
+
 import { describe, expect, it } from 'vitest';
 
 import { readFile, writeFile } from '../lib/fs.ts';

@@ -1,5 +1,6 @@
-import { unique } from '@mary-ext/array-fns';
 import GLib from 'gi://GLib';
+
+import { unique } from '@mary-ext/array-fns';
 
 import { listDirectory, pathExists } from '../lib/fs.ts';
 

@@ -11,11 +11,19 @@
 		"capitalizeDescriptions": false
 	},
 	"sortImports": {
-		"groups": [["builtin", "bun"], ["external"], ["parent"], ["sibling", "index"]],
+		"groups": [["builtin", "bun"], ["gi"], ["resource"], ["external"], ["parent"], ["sibling", "index"]],
 		"customGroups": [
 			{
 				"groupName": "bun",
 				"elementNamePattern": ["bun", "bun:*"]
+			},
+			{
+				"groupName": "gi",
+				"elementNamePattern": ["gi://*", "system"]
+			},
+			{
+				"groupName": "resource",
+				"elementNamePattern": ["resource://**"]
 			}
 		]
 	},

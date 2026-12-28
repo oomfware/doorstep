@@ -1,4 +1,5 @@
 import GLib from 'gi://GLib';
+
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { applySettings } from '../apply/apply.ts';

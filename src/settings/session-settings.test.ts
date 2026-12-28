@@ -1,5 +1,6 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+
 import { describe, expect, it } from 'vitest';
 
 import { readSessionSettings } from './session-settings.ts';

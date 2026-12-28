@@ -1,5 +1,6 @@
-import { chunked } from '@mary-ext/array-fns';
 import GLib from 'gi://GLib';
+
+import { chunked } from '@mary-ext/array-fns';
 
 import { applySettings, resetSettings } from './apply/apply.ts';
 import { getErrorMessage } from './lib/errors.ts';

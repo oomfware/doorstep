@@ -1,6 +1,7 @@
-import { difference } from '@mary-ext/array-fns';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+
+import { difference } from '@mary-ext/array-fns';
 
 import {
 	getModificationTime,

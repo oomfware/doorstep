@@ -1,6 +1,7 @@
-import { mapDefined } from '@mary-ext/array-fns';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+
+import { mapDefined } from '@mary-ext/array-fns';
 
 import { getErrorMessage } from '../lib/errors.ts';
 

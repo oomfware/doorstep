@@ -1,5 +1,6 @@
-import { mapDefined, unique } from '@mary-ext/array-fns';
 import GLib from 'gi://GLib';
+
+import { mapDefined, unique } from '@mary-ext/array-fns';
 
 import { readTextFile } from '../lib/fs.ts';
 
