@@ -1,5 +1,5 @@
 pkgname=doorstep-bin
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Configuration editor for GDM (prebuilt)'
 arch=('any')
@@ -21,7 +21,7 @@ provides=('doorstep')
 conflicts=('doorstep')
 install=doorstep.install
 source=("$url/releases/download/v$pkgver/doorstep-v$pkgver.tar.gz")
-sha256sums=('f689a8c8f642075b86b35a05905501de0938afd95bb400e5b3169bce2d92260c')
+sha256sums=('8e9bff202caddb1f07203a686259f9ae65e0f2c89d425d30e63b83d2ed54291a')
 
 package() {
 	cd "doorstep-v$pkgver"
