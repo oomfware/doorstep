@@ -3,16 +3,9 @@ import Adw from 'gi://Adw';
 import type { LogoType } from '../../settings/settings.ts';
 import { listUsers } from '../../system/users.ts';
 import type { PageContext } from '../context.ts';
-import {
-	comboRow,
-	entryRow,
-	imageRow,
-	labelChoices,
-	rowGroup,
-	showWhen,
-	switchRow,
-	toChoice,
-} from '../widgets.ts';
+import { showWhen } from '../widgets/binding.ts';
+import { labelChoices, toChoice } from '../widgets/choices.ts';
+import { comboRow, entryRow, imageRow, rowGroup, switchRow } from '../widgets/rows.ts';
 
 const LOGO_TYPES = labelChoices<LogoType>({
 	default: 'Default',

@@ -3,7 +3,7 @@ import Adw from 'gi://Adw';
 import { applyMonitors, defaultMonitorsPath } from '../../apply/apply.ts';
 import { applyKeyboardLayouts } from '../../system/keyboard.ts';
 import type { PageContext } from '../context.ts';
-import { actionRow, rowGroup } from '../widgets.ts';
+import { actionRow, rowGroup } from '../widgets/rows.ts';
 
 /**
  * Build the page for copying system-wide configuration from the current session.

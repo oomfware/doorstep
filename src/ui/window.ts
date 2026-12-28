@@ -19,7 +19,7 @@ import { createDevicesPage } from './pages/devices.ts';
 import { createLoginScreenPage } from './pages/login-screen.ts';
 import { createSystemPage } from './pages/system.ts';
 import { loadStyle } from './style.ts';
-import { createFileDialog, getChosenPath } from './widgets.ts';
+import { createFileDialog, getChosenPath } from './widgets/file-dialog.ts';
 
 const PAGE_BUILDERS = [createAppearancePage, createLoginScreenPage, createDevicesPage, createSystemPage];
 

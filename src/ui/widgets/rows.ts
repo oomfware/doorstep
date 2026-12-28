@@ -4,17 +4,12 @@ import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
-import { pathExists } from '../lib/fs.ts';
-import { listAccentColors, type ColorScheme } from '../settings/dconf-keys.ts';
-import type { Accessor } from '../settings/settings-store.ts';
+import { pathExists } from '../../lib/fs.ts';
+import type { Accessor } from '../../settings/settings-store.ts';
 
-/** A choice shown in a combo row. */
-export interface ComboChoice<T> {
-	/** value stored in the settings */
-	value: T;
-	/** label shown to the user */
-	label: string;
-}
+import { bind, resetButton } from './binding.ts';
+import type { Choice } from './choices.ts';
+import { createFileDialog, getChosenPath } from './file-dialog.ts';
 
 /** Options shared by rows that edit a setting. */
 export interface SettingRowOptions<T> {
@@ -29,7 +24,7 @@ export interface SettingRowOptions<T> {
 /** Options for {@link comboRow}. */
 export interface ComboRowOptions<T> extends SettingRowOptions<T> {
 	/** available choices */
-	choices: readonly ComboChoice<T>[];
+	choices: readonly Choice<T>[];
 	/** label for a current value that is missing from the choices; the value itself by default */
 	formatValue?: (value: T) => string;
 }
@@ -52,14 +47,6 @@ export interface ColorRowOptions extends SettingRowOptions<string> {
 	withAlpha: boolean;
 }
 
-/** Options for {@link createFileDialog}. */
-export interface FileDialogOptions {
-	/** dialog title */
-	title: string;
-	/** files that can be chosen */
-	filter: Gtk.FileFilter;
-}
-
 /** Options for {@link actionRow}. */
 export interface ActionRowOptions {
 	/** row title */
@@ -71,88 +58,6 @@ export interface ActionRowOptions {
 	/** called when the button is clicked; the row is busy until the promise settles */
 	onActivate: () => Promise<void>;
 }
-
-/**
- * Create a choice for every value of a setting.
- *
- * @param labels label for each value, in the order they are shown
- * @returns the choices
- */
-export const labelChoices = <T extends string>(labels: Record<T, string>): ComboChoice<T>[] =>
-	// `Object.entries` widens the keys
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	Object.entries<string>(labels).map(([value, label]) => ({ value: value as T, label }));
-
-const STYLES = labelChoices<ColorScheme>({ default: 'Dark', 'prefer-light': 'Light' });
-
-/**
- * Create a button that resets a setting, visible only while the setting is changed.
- *
- * @param setting setting to reset
- * @returns the button
- */
-export const resetButton = (
-	setting: Pick<Accessor<unknown>, 'isChanged' | 'reset' | 'subscribe'>,
-): Gtk.Button => {
-	const button = new Gtk.Button({
-		iconName: 'edit-undo-symbolic',
-		tooltipText: 'Reset to Default',
-		valign: Gtk.Align.CENTER,
-		cssClasses: ['flat'],
-	});
-	const sync = (): void => {
-		button.visible = setting.isChanged();
-	};
-	button.connect('clicked', () => setting.reset());
-	setting.subscribe(sync);
-	sync();
-	return button;
-};
-
-// returns a function for reporting changes made by the user. widgets may adjust values they are given, e.g. by
-// clamping or reformatting them, which must not count as a change
-const bind = <T>(setting: Accessor<T>, show: (value: T) => void): ((value: T) => void) => {
-	let isShowing = false;
-	const sync = (): void => {
-		isShowing = true;
-		show(setting.get());
-		isShowing = false;
-	};
-	setting.subscribe(sync);
-	sync();
-	return (value) => {
-		if (!isShowing) {
-			setting.set(value);
-		}
-	};
-};
-
-/**
- * Create a choice that is labeled with its own value.
- *
- * @param value value stored in the settings
- * @returns the choice
- */
-export const toChoice = (value: string): ComboChoice<string> => ({ value, label: value });
-
-/**
- * Show widgets only while a setting has a suitable value.
- *
- * @param widgets widgets to show or hide
- * @param setting setting that decides
- * @param isSuitable check whether the widgets should be visible for a value
- */
-export const showWhen = <T>(
-	widgets: readonly Gtk.Widget[],
-	setting: Accessor<T>,
-	isSuitable: (value: T) => boolean,
-): void => {
-	bind(setting, (value) => {
-		for (const widget of widgets) {
-			widget.visible = isSuitable(value);
-		}
-	});
-};
 
 // titles can contain file names and theme names, which must not be parsed as markup
 const rowProps = ({ title, subtitle = '' }: { title: string; subtitle?: string }) => ({
@@ -305,32 +210,6 @@ export const fontRow = (options: SettingRowOptions<string>): Adw.ActionRow => {
 };
 
 /**
- * Create a file dialog limited to one kind of file.
- *
- * @param options dialog title and filter
- * @returns the file dialog
- */
-export const createFileDialog = ({ title, filter }: FileDialogOptions): Gtk.FileDialog => {
-	const filters = new Gio.ListStore({ itemType: Gtk.FileFilter.$gtype });
-	filters.append(filter);
-	return new Gtk.FileDialog({ title, modal: true, filters, defaultFilter: filter });
-};
-
-/**
- * Get the path chosen in a file dialog.
- *
- * @param finish function that finishes the dialog operation
- * @returns chosen path, or null if the dialog was dismissed or the file is not on the local filesystem
- */
-export const getChosenPath = (finish: () => Gio.File): string | null => {
-	try {
-		return finish().get_path();
-	} catch {
-		return null;
-	}
-};
-
-/**
  * Create a row with a button that opens an image chooser.
  *
  * @param options row texts and setting holding a path
@@ -393,105 +272,6 @@ export const actionRow = (options: ActionRowOptions): Adw.ActionRow => {
 	row.add_suffix(spinner);
 	row.add_suffix(button);
 	return row;
-};
-
-const bindToggles = <T>(setting: Accessor<T>, buttons: ReadonlyMap<T, Gtk.ToggleButton>): void => {
-	const [firstButton, ...otherButtons] = buttons.values();
-	for (const button of otherButtons) {
-		button.set_group(firstButton);
-	}
-	const change = bind(setting, (value) => buttons.get(value)?.set_active(true));
-	for (const [value, button] of buttons) {
-		button.connect('toggled', () => {
-			if (button.active) {
-				change(value);
-			}
-		});
-	}
-};
-
-const selectorRow = (child: Gtk.Widget): Adw.PreferencesRow =>
-	new Adw.PreferencesRow({ child, activatable: false, focusable: false });
-
-/**
- * Create a row with centered accent color buttons, matching GNOME Settings.
- *
- * @param setting accent color setting
- * @returns the preference row containing the buttons
- */
-export const accentSelector = (setting: Accessor<string>): Adw.PreferencesRow => {
-	const box = new Gtk.Box({
-		spacing: 12,
-		marginTop: 12,
-		marginBottom: 12,
-		halign: Gtk.Align.CENTER,
-	});
-	const buttons = new Map<string, Gtk.ToggleButton>();
-	for (const value of listAccentColors()) {
-		const button = new Gtk.ToggleButton({
-			tooltipText: `${value.charAt(0).toUpperCase()}${value.slice(1)}`,
-			cssClasses: ['accent-button', value],
-		});
-		buttons.set(value, button);
-		box.append(button);
-	}
-	bindToggles(setting, buttons);
-	return selectorRow(box);
-};
-
-const createStyleButton = (colorScheme: ColorScheme): Gtk.ToggleButton => {
-	const preview = new Gtk.Box({
-		orientation: Gtk.Orientation.VERTICAL,
-		overflow: Gtk.Overflow.HIDDEN,
-		hexpand: true,
-		cssClasses: ['style-preview-window'],
-	});
-	preview.append(new Gtk.Box({ cssClasses: ['style-preview-header'], heightRequest: 12 }));
-	preview.append(new Gtk.Box({ heightRequest: 40 }));
-	const card = new Gtk.Box({
-		overflow: Gtk.Overflow.HIDDEN,
-		cssClasses: colorScheme === 'prefer-light' ? ['style-preview', 'light'] : ['style-preview'],
-	});
-	card.append(preview);
-	return new Gtk.ToggleButton({
-		child: card,
-		halign: Gtk.Align.CENTER,
-		cssClasses: ['style-preview-button'],
-	});
-};
-
-/**
- * Create a row with two preview cards for choosing light or dark menus, matching GNOME Settings.
- *
- * @param setting color scheme setting
- * @returns the preference row containing the cards
- */
-export const styleSelector = (setting: Accessor<ColorScheme>): Adw.PreferencesRow => {
-	const box = new Gtk.Box({
-		homogeneous: true,
-		spacing: 24,
-		marginTop: 18,
-		marginBottom: 12,
-		marginStart: 12,
-		marginEnd: 12,
-		halign: Gtk.Align.CENTER,
-	});
-	const buttons = new Map<ColorScheme, Gtk.ToggleButton>();
-	for (const { value, label } of STYLES) {
-		const button = createStyleButton(value);
-		buttons.set(value, button);
-		const column = new Gtk.Box({
-			orientation: Gtk.Orientation.VERTICAL,
-			spacing: 8,
-			halign: Gtk.Align.CENTER,
-		});
-		column.append(button);
-		column.append(new Gtk.Label({ label }));
-		button.update_property([Gtk.AccessibleProperty.LABEL], [label]);
-		box.append(column);
-	}
-	bindToggles(setting, buttons);
-	return selectorRow(box);
 };
 
 /**

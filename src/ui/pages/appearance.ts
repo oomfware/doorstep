@@ -4,21 +4,10 @@ import type { ClockFormat } from '../../settings/dconf-keys.ts';
 import { SETTING_RANGES, type BackgroundFit, type BackgroundType } from '../../settings/settings.ts';
 import { listCursorThemes, listIconThemes } from '../../system/themes.ts';
 import type { PageContext } from '../context.ts';
-import {
-	accentSelector,
-	colorRow,
-	comboRow,
-	fontRow,
-	imageRow,
-	labelChoices,
-	resetButton,
-	rowGroup,
-	showWhen,
-	spinRow,
-	styleSelector,
-	switchRow,
-	toChoice,
-} from '../widgets.ts';
+import { resetButton, showWhen } from '../widgets/binding.ts';
+import { labelChoices, toChoice } from '../widgets/choices.ts';
+import { colorRow, comboRow, fontRow, imageRow, rowGroup, spinRow, switchRow } from '../widgets/rows.ts';
+import { accentSelector, styleSelector } from '../widgets/selectors.ts';
 
 const BACKGROUND_TYPES = labelChoices<BackgroundType>({
 	default: 'Default',
