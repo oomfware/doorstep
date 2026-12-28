@@ -1,4 +1,5 @@
-import { STOCK_BACKGROUND, readStockDconfSettings } from '../greeter/dconf.ts';
+import { readStockDconfSettings } from '../greeter/dconf.ts';
+import { STOCK_BACKGROUND } from '../greeter/extension.ts';
 import type { CompleteSettings, CustomSettings } from '../settings/settings.ts';
 
 import { readStockAutomaticLoginUser } from './automatic-login.ts';
@@ -8,8 +9,8 @@ const STOCK_CUSTOM_SETTINGS: Omit<CustomSettings, 'automaticLoginUser'> = {
 	backgroundImage: '',
 	backgroundFit: STOCK_BACKGROUND.fit,
 	backgroundColor: STOCK_BACKGROUND.color,
-	backgroundBlur: 0,
-	backgroundDimming: 0,
+	backgroundBlur: STOCK_BACKGROUND.blur,
+	backgroundDimming: STOCK_BACKGROUND.dimming,
 	topBarTextColor: '#ffffff',
 	topBarBackgroundColor: '#00000000',
 	enlargeWelcomeMessage: false,

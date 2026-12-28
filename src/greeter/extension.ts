@@ -12,6 +12,9 @@ export const GREETER_CONFIG_FILE = '/etc/doorstep/greeter.json';
 /** Path of the stylesheet loaded by the login screen extension. */
 export const GREETER_STYLESHEET_FILE = '/etc/doorstep/greeter.css';
 
+/** Values used for a custom background unless changed. */
+export const STOCK_BACKGROUND = { fit: 'zoom', color: '#282828', blur: 0, dimming: 0 } as const;
+
 // the shell's CSS parser has no support for hex colors with an alpha channel
 const toCssColor = (hex: string): string => {
 	const [red, green, blue, alpha = 255] = (hex.slice(1).match(/../g) ?? []).map((part) => parseInt(part, 16));
@@ -25,7 +28,11 @@ const toCssColor = (hex: string): string => {
  * @returns JSON contents, or null if the stock background is kept
  */
 export const renderGreeterConfig = (settings: Settings): string | null => {
-	const { backgroundType = 'default', backgroundBlur = 0, backgroundDimming = 0 } = settings;
+	const {
+		backgroundType = 'default',
+		backgroundBlur = STOCK_BACKGROUND.blur,
+		backgroundDimming = STOCK_BACKGROUND.dimming,
+	} = settings;
 	if (backgroundType === 'default') {
 		return null;
 	}

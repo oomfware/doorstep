@@ -16,12 +16,9 @@ import {
 } from '../settings/dconf-keys.ts';
 import type { Settings } from '../settings/settings.ts';
 
-import { EXTENSION_UUID, needsExtension } from './extension.ts';
+import { EXTENSION_UUID, STOCK_BACKGROUND, needsExtension } from './extension.ts';
 import { readGreeterValue } from './greeter-values.ts';
 import { BACKGROUND_FILE, LOGO_FILE } from './images.ts';
-
-/** Values used for a custom background unless changed. */
-export const STOCK_BACKGROUND = { fit: 'zoom', color: '#282828' } as const;
 
 const BACKGROUND = 'org.gnome.desktop.background';
 const SHELL = 'org.gnome.shell';
