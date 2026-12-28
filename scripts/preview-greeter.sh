@@ -1,7 +1,7 @@
 #!/bin/sh
 # render the login screen in an isolated, headless shell and save a screenshot
 #
-# usage: preview-greeter.sh STAGE_ROOT OUTPUT.png [gnome-shell options]
+# usage: preview-greeter.sh STAGE_ROOT OUTPUT.png [gnome-shell options, by default --virtual-monitor 1280x720]
 #
 # STAGE_ROOT is a directory filled by `doorstep apply --root`
 set -eu
@@ -9,6 +9,8 @@ set -eu
 root=$(readlink -f "$1")
 output=$(readlink -f "$2")
 shift 2
+# a headless shell has no monitors of its own
+[ $# -gt 0 ] || set -- --virtual-monitor 1280x720
 source=$(dirname "$(dirname "$(readlink -f "$0")")")
 
 work=$(mktemp -d)
