@@ -1,6 +1,6 @@
 import Adw from 'gi://Adw';
 
-import type { AccelProfile, PowerButtonAction, SendEvents } from '../../greeter/dconf.ts';
+import type { AccelProfile, PowerButtonAction, SendEvents } from '../../settings/dconf-keys.ts';
 import { SETTING_RANGES } from '../../settings/settings.ts';
 import type { PageContext } from '../context.ts';
 import { comboRow, labelChoices, rowGroup, spinRow, switchRow } from '../widgets.ts';

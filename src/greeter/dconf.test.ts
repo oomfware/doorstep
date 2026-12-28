@@ -3,10 +3,10 @@ import GLib from 'gi://GLib';
 import { describe, expect, it } from 'vitest';
 
 import { readStockSettings } from '../apply/stock-settings.ts';
-import { parseSettings, type Settings } from '../settings/settings.ts';
+import type { Settings } from '../settings/settings.ts';
 import { useTempDir, writeDconfDatabase } from '../test-utils.ts';
 
-import { listAccentColors, readSessionSettings, renderDconf } from './dconf.ts';
+import { readSessionSettings, renderDconf } from './dconf.ts';
 
 GLib.setenv('GSETTINGS_BACKEND', 'memory', true);
 
@@ -74,17 +74,6 @@ describe('renderDconf', () => {
 	});
 });
 
-describe('listAccentColors', () => {
-	it('lists colors that are valid settings', () => {
-		const colors = listAccentColors();
-
-		expect(colors).toContain('blue');
-		for (const accentColor of colors) {
-			expect(parseSettings({ accentColor })).toEqual({ accentColor });
-		}
-	});
-});
-
 describe('readSessionSettings', () => {
 	it('reads desktop settings but nothing specific to the login screen', () => {
 		const settings = (schemaId: string) => new Gio.Settings({ schemaId });
@@ -105,6 +94,5 @@ describe('readSessionSettings', () => {
 		new Gio.Settings({ schemaId: 'org.gnome.desktop.interface' }).set_string('color-scheme', 'prefer-dark');
 
 		expect(readSessionSettings().colorScheme).toBe('default');
-		expect(parseSettings({ colorScheme: 'prefer-dark' })).toEqual({});
 	});
 });

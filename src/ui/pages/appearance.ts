@@ -1,6 +1,6 @@
 import Adw from 'gi://Adw';
 
-import type { ClockFormat } from '../../greeter/dconf.ts';
+import type { ClockFormat } from '../../settings/dconf-keys.ts';
 import { SETTING_RANGES, type BackgroundFit, type BackgroundType } from '../../settings/settings.ts';
 import { listCursorThemes, listIconThemes } from '../../system/themes.ts';
 import type { PageContext } from '../context.ts';
