@@ -8,13 +8,10 @@ import { listDirectory, pathExists, readTextFile, removeFile, writeFile } from '
 import type { Settings } from '../settings/settings.ts';
 import { useTempDir } from '../test-utils.ts';
 
-import {
-	APPLIED_STATE_FILE,
-	isApplied,
-	readAppliedState,
-	readStockAutomaticLoginUser,
-} from './applied-state.ts';
+import { APPLIED_STATE_FILE, readAppliedState } from './applied-state.ts';
 import { applyMonitors, applySettings, resetSettings } from './apply.ts';
+import { readStockAutomaticLoginUser } from './automatic-login.ts';
+import { isApplied } from './plan.ts';
 import { MONITORS_FILE, parseRequest, serializeRequest } from './requests.ts';
 
 const CUSTOM_CONF_FILE = '/etc/gdm/custom.conf';

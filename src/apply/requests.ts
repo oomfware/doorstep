@@ -1,11 +1,6 @@
 import GLib from 'gi://GLib';
 
-import {
-	findCustomConf,
-	readCustomConf,
-	restoreAutomaticLogin,
-	setAutomaticLoginUser,
-} from '../greeter/custom-conf.ts';
+import { findCustomConf } from '../greeter/custom-conf.ts';
 import {
 	DCONF_SETTINGS_FILE,
 	cleanUpDconfProfile,
@@ -18,15 +13,9 @@ import { computeChecksum } from '../lib/checksum.ts';
 import { pathExists, pathInRoot, readFile, removeFile, writeFile } from '../lib/fs.ts';
 import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
 
-import {
-	APPLIED_STATE_FILE,
-	findOriginalAutomaticLogin,
-	ownsAutomaticLogin,
-	readAppliedState,
-	renderFiles,
-	toAppliedSettings,
-	type AppliedState,
-} from './applied-state.ts';
+import { readAppliedState, writeAppliedState, type AppliedState } from './applied-state.ts';
+import { planAutomaticLogin } from './automatic-login.ts';
+import { renderFiles, toAppliedSettings } from './plan.ts';
 
 /** Path where GNOME 49+ reads the system-wide monitor configuration, including for the login screen. */
 export const MONITORS_FILE = '/etc/xdg/monitors.xml';
@@ -51,12 +40,6 @@ export interface PerformRequestOptions {
 	root: string;
 	/** change to make */
 	request: Request;
-}
-
-interface AutomaticLoginChange {
-	/** new contents of the configuration file, or null to leave it alone */
-	contents: string | null;
-	original: AppliedState['originalAutomaticLogin'];
 }
 
 /**
@@ -108,37 +91,6 @@ export const parseRequest = (contents: string): Request => {
 	}
 };
 
-const writeState = (root: string, state: AppliedState): void => {
-	const path = pathInRoot(root, APPLIED_STATE_FILE);
-	if (Object.keys(state.settings).length > 0 || state.monitorsChecksum !== null) {
-		writeFile(path, `${JSON.stringify(state, null, '\t')}\n`);
-		return;
-	}
-	removeFile(path);
-	const directory = GLib.path_get_dirname(path);
-	if (pathExists(directory)) {
-		// fails if someone else put files there, which is fine
-		GLib.rmdir(directory);
-	}
-};
-
-const planAutomaticLogin = (
-	root: string,
-	user: string | undefined,
-	previous: AppliedState,
-): AutomaticLoginChange => {
-	if (user === undefined && previous.settings.automaticLoginUser === undefined) {
-		return { contents: null, original: null };
-	}
-	const contents = readCustomConf(root);
-	const original = findOriginalAutomaticLogin(contents, previous);
-	if (user !== undefined) {
-		return { contents: setAutomaticLoginUser(contents, user), original };
-	}
-	const isOurs = ownsAutomaticLogin(contents, previous);
-	return { contents: isOurs ? restoreAutomaticLogin(contents, original) : null, original: null };
-};
-
 const applySettings = (
 	root: string,
 	requested: Settings,
@@ -186,7 +138,7 @@ const applySettings = (
 		cleanUpDconfProfile(root);
 	}
 	// a reset relies on this record, so keep it even if compiling fails
-	writeState(root, {
+	writeAppliedState(root, {
 		settings,
 		sourceChecksums,
 		monitorsChecksum: previous.monitorsChecksum,
@@ -201,7 +153,7 @@ const applySettings = (
 const installMonitors = (root: string, contents: string): void => {
 	const data = new TextEncoder().encode(contents);
 	writeFile(pathInRoot(root, MONITORS_FILE), data);
-	writeState(root, { ...readAppliedState(root), monitorsChecksum: computeChecksum(data) });
+	writeAppliedState(root, { ...readAppliedState(root), monitorsChecksum: computeChecksum(data) });
 };
 
 const removeMonitors = (root: string): void => {
@@ -213,7 +165,7 @@ const removeMonitors = (root: string): void => {
 			removeFile(path);
 		}
 	}
-	writeState(root, { ...state, monitorsChecksum: null });
+	writeAppliedState(root, { ...state, monitorsChecksum: null });
 };
 
 /**

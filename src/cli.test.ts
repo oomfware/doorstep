@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isApplied } from './apply/applied-state.ts';
+import { isApplied } from './apply/plan.ts';
 import { runCli } from './cli.ts';
 import { saveSettings, type Settings } from './settings/settings.ts';
 import { useTempDir } from './test-utils.ts';

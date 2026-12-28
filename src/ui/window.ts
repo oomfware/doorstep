@@ -4,8 +4,9 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 
-import { isApplied, readAppliedState } from '../apply/applied-state.ts';
+import { readAppliedState } from '../apply/applied-state.ts';
 import { applySettings, resetSettings } from '../apply/apply.ts';
+import { isApplied } from '../apply/plan.ts';
 import { readStockSettings } from '../apply/stock-settings.ts';
 import { readSessionSettings } from '../greeter/dconf.ts';
 import { getErrorMessage } from '../lib/errors.ts';

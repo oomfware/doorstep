@@ -1,25 +1,8 @@
-import {
-	getAutomaticLoginUser,
-	readAutomaticLogin,
-	readAutomaticLoginUser,
-	readCustomConf,
-	type AutomaticLogin,
-} from '../greeter/custom-conf.ts';
-import {
-	DCONF_SETTINGS_FILE,
-	isDatabaseCompiled,
-	isDconfProfileInstalled,
-} from '../greeter/dconf-profile.ts';
-import { readStockDconfSettings, renderDconf } from '../greeter/dconf.ts';
-import {
-	GREETER_CONFIG_FILE,
-	GREETER_STYLESHEET_FILE,
-	renderGreeterConfig,
-	renderGreeterStylesheet,
-} from '../greeter/extension.ts';
-import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
-import { computeFileChecksum } from '../lib/checksum.ts';
-import { pathExists, pathInRoot, readTextFile, readTextFileIfExists } from '../lib/fs.ts';
+import GLib from 'gi://GLib';
+
+import type { AutomaticLogin } from '../greeter/custom-conf.ts';
+import { IMAGE_IDS, type ImageId } from '../greeter/images.ts';
+import { pathExists, pathInRoot, readTextFile, removeFile, writeFile } from '../lib/fs.ts';
 import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
 
 /** Path of the record of what was last applied. */
@@ -36,51 +19,6 @@ export interface AppliedState {
 	/** automatic login keys from before Doorstep changed them, or null if it did not */
 	originalAutomaticLogin: AutomaticLogin | null;
 }
-
-/**
- * Reduce settings to those that affect the login screen, with image paths pointing at the installed copies.
- *
- * @param root root directory the settings are meant for, or `/` for the live system
- * @param settings settings to reduce
- * @returns settings that are equal for equal results
- */
-export const toAppliedSettings = (root: string, settings: Settings): Settings => {
-	const unused = new Set<string>();
-	if (!usesImage(settings, 'background')) {
-		unused.add('backgroundImage').add('backgroundFit').add('backgroundBlur').add('backgroundDimming');
-	}
-	if (settings.backgroundType !== 'color') {
-		unused.add('backgroundColor');
-	}
-	if (!usesImage(settings, 'logo')) {
-		unused.add('logoImage');
-	}
-	const hasMessage = settings.welcomeMessage !== undefined || settings.enlargeWelcomeMessage !== undefined;
-	// reading stock values can start other processes, so avoid it when it makes no difference
-	if (hasMessage && !(settings.showWelcomeMessage ?? readStockDconfSettings(root).showWelcomeMessage)) {
-		unused.add('welcomeMessage').add('enlargeWelcomeMessage');
-	}
-	const used = Object.entries(settings).filter(([id]) => !unused.has(id));
-	const result: Settings = Object.fromEntries(used);
-	for (const image of IMAGE_IDS) {
-		if (usesImage(settings, image)) {
-			result[IMAGES[image].settingId] = IMAGES[image].installedFile;
-		}
-	}
-	return parseSettings(result);
-};
-
-/**
- * Render the text files that make up the given settings.
- *
- * @param settings settings to render
- * @returns contents by path; null for files that must not exist
- */
-export const renderFiles = (settings: Settings): Record<string, string | null> => ({
-	[GREETER_CONFIG_FILE]: renderGreeterConfig(settings),
-	[GREETER_STYLESHEET_FILE]: renderGreeterStylesheet(settings),
-	[DCONF_SETTINGS_FILE]: renderDconf(settings),
-});
 
 /**
  * Read the record of what was last applied.
@@ -124,87 +62,26 @@ export const readAppliedState = (root: string): AppliedState => {
 	return state;
 };
 
-const isImageApplied = (root: string, image: ImageId, sourceFile: string, state: AppliedState): boolean => {
-	const installedFile = pathInRoot(root, IMAGES[image].installedFile);
-	if (!pathExists(installedFile)) {
-		return false;
-	}
-	if (sourceFile === IMAGES[image].installedFile) {
-		return true;
-	}
-	return pathExists(sourceFile) && computeFileChecksum(sourceFile) === state.sourceChecksums[image];
-};
-
 /**
- * Check whether the current automatic login was set by Doorstep.
+ * Write the record of what was last applied.
  *
- * @param contents contents of GDM's configuration file
- * @param state record of what was last applied
- * @returns whether the user is the applied one, rather than one set by someone else since
- * @throws {GLib.Error} if the contents are malformed
- */
-export const ownsAutomaticLogin = (contents: string, state: AppliedState): boolean =>
-	readAutomaticLoginUser(contents) === state.settings.automaticLoginUser;
-
-/**
- * Find the automatic login keys that a reset has to end up with.
- *
- * @param contents contents of GDM's configuration file
- * @param state record of what was last applied
- * @returns keys from before Doorstep changed them, or the current ones if they were set by someone else
- * @throws {GLib.Error} if the contents are malformed
- */
-export const findOriginalAutomaticLogin = (contents: string, state: AppliedState): AutomaticLogin => {
-	if (!ownsAutomaticLogin(contents, state)) {
-		return readAutomaticLogin(contents);
-	}
-	return state.originalAutomaticLogin ?? { enable: null, user: null };
-};
-
-/**
- * Read the user that GDM logs in automatically when Doorstep does not change it.
+ * If nothing is, removes the record instead, along with its directory if that is empty.
  *
  * @param root root directory, or `/` for the live system
- * @returns name of the user, or an empty string when automatic login is off or cannot be read
+ * @param state record to write
+ * @throws {Error} if the directory cannot be created
+ * @throws {GLib.Error} if the record cannot be written or removed
  */
-export const readStockAutomaticLoginUser = (root: string): string => {
-	try {
-		return getAutomaticLoginUser(findOriginalAutomaticLogin(readCustomConf(root), readAppliedState(root)));
-	} catch {
-		return '';
+export const writeAppliedState = (root: string, state: AppliedState): void => {
+	const path = pathInRoot(root, APPLIED_STATE_FILE);
+	if (Object.keys(state.settings).length > 0 || state.monitorsChecksum !== null) {
+		writeFile(path, `${JSON.stringify(state, null, '\t')}\n`);
+		return;
 	}
-};
-
-/**
- * Check whether applying the given settings would change nothing.
- *
- * @param root root directory, or `/` for the live system
- * @param settings settings to compare against the installed files
- * @returns whether the settings are already in effect
- */
-export const isApplied = (root: string, settings: Settings): boolean => {
-	const state = readAppliedState(root);
-	const wanted = toAppliedSettings(root, settings);
-	if (JSON.stringify(wanted) !== JSON.stringify(state.settings)) {
-		return false;
-	}
-	try {
-		const files = renderFiles(wanted);
-		return (
-			Object.entries(files).every(
-				([file, contents]) => readTextFileIfExists(pathInRoot(root, file)) === contents,
-			) &&
-			(files[DCONF_SETTINGS_FILE] === null || isDconfProfileInstalled(root)) &&
-			isDatabaseCompiled(root) &&
-			(wanted.automaticLoginUser === undefined ||
-				readAutomaticLoginUser(readCustomConf(root)) === wanted.automaticLoginUser) &&
-			IMAGE_IDS.every(
-				(image) =>
-					!usesImage(wanted, image) ||
-					isImageApplied(root, image, settings[IMAGES[image].settingId] ?? '', state),
-			)
-		);
-	} catch {
-		return false;
+	removeFile(path);
+	const directory = GLib.path_get_dirname(path);
+	if (pathExists(directory)) {
+		// fails if someone else put files there, which is fine
+		GLib.rmdir(directory);
 	}
 };
