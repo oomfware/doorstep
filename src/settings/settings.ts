@@ -152,6 +152,7 @@ export const loadSettings = (filePath: string): Settings => {
  *
  * @param settings settings to save
  * @param filePath path of the settings file to write
+ * @throws {Error} if a parent directory cannot be created
  * @throws {GLib.Error} if the file cannot be written
  */
 export const saveSettings = (settings: Settings, filePath: string): void => {
