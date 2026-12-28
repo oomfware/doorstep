@@ -1,6 +1,3 @@
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-
 import {
 	getAutomaticLoginUser,
 	readAutomaticLogin,
@@ -21,7 +18,8 @@ import {
 	renderGreeterStylesheet,
 } from '../greeter/extension.ts';
 import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
-import { pathExists, pathInRoot, readFile, readTextFile, readTextFileIfExists } from '../lib/fs.ts';
+import { computeFileChecksum } from '../lib/checksum.ts';
+import { pathExists, pathInRoot, readTextFile, readTextFileIfExists } from '../lib/fs.ts';
 import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
 
 /** Path of the record of what was last applied. */
@@ -85,21 +83,6 @@ export const renderFiles = (settings: Settings): Record<string, string | null> =
 });
 
 /**
- * Compute the checksum used to recognize files.
- *
- * @param data file contents
- * @returns hexadecimal SHA-256 checksum
- * @throws {Error} if the checksum cannot be computed
- */
-export const computeChecksum = (data: Uint8Array): string => {
-	const checksum = GLib.compute_checksum_for_data(GLib.ChecksumType.SHA256, data);
-	if (checksum === null) {
-		throw new Error('failed to compute checksum');
-	}
-	return checksum;
-};
-
-/**
  * Read the record of what was last applied.
  *
  * @param root root directory, or `/` for the live system
@@ -139,26 +122,6 @@ export const readAppliedState = (root: string): AppliedState => {
 		}
 	}
 	return state;
-};
-
-const checksumCache = new Map<string, { version: string; checksum: string }>();
-
-// the settings window compares images after every change, so avoid hashing unchanged files again
-const computeFileChecksum = (path: string): string => {
-	const info = Gio.File.new_for_path(path).query_info(
-		'standard::size,time::modified,time::modified-usec',
-		Gio.FileQueryInfoFlags.NONE,
-		null,
-	);
-	const modified = info.get_modification_date_time()?.to_unix_usec() ?? 0;
-	const version = `${info.get_size()}-${modified}`;
-	const cached = checksumCache.get(path);
-	if (cached?.version === version) {
-		return cached.checksum;
-	}
-	const checksum = computeChecksum(readFile(path));
-	checksumCache.set(path, { version, checksum });
-	return checksum;
 };
 
 const isImageApplied = (root: string, image: ImageId, sourceFile: string, state: AppliedState): boolean => {

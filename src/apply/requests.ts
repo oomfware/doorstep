@@ -14,12 +14,12 @@ import {
 } from '../greeter/dconf-profile.ts';
 import { EXTENSION_UUID, isExtensionInstalled, needsExtension } from '../greeter/extension.ts';
 import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
+import { computeChecksum } from '../lib/checksum.ts';
 import { pathExists, pathInRoot, readFile, removeFile, writeFile } from '../lib/fs.ts';
 import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
 
 import {
 	APPLIED_STATE_FILE,
-	computeChecksum,
 	findOriginalAutomaticLogin,
 	ownsAutomaticLogin,
 	readAppliedState,

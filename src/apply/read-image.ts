@@ -1,8 +1,8 @@
 import GdkPixbuf from 'gi://GdkPixbuf';
 
+import { computeChecksum } from '../lib/checksum.ts';
 import { pathExists, readFile } from '../lib/fs.ts';
 
-import { computeChecksum } from './applied-state.ts';
 import type { ImageData } from './requests.ts';
 
 // larger images noticeably delay the login screen, or break it outright
