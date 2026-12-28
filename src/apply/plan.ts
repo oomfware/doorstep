@@ -94,7 +94,7 @@ export const isApplied = (root: string, settings: Settings): boolean => {
 			Object.entries(files).every(
 				([file, contents]) => readTextFileIfExists(pathInRoot(root, file)) === contents,
 			) &&
-			(files[DCONF_SETTINGS_FILE] === null || isDconfProfileInstalled(root)) &&
+			(files[DCONF_SETTINGS_FILE] === null || isDconfProfileInstalled(root, state.profileChecksum)) &&
 			isDatabaseCompiled(root) &&
 			(wanted.automaticLoginUser === undefined || ownsAutomaticLogin(readCustomConf(root), state)) &&
 			IMAGE_IDS.every(

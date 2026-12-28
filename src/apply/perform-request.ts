@@ -62,16 +62,14 @@ const installSettings = (root: string, requested: Settings, images: RequestImage
 			writeFile(pathInRoot(root, file), contents);
 		}
 	}
-	if (files[DCONF_SETTINGS_FILE] !== null) {
-		installDconfProfile(root);
-	} else {
-		cleanUpDconfProfile(root);
-	}
+	const updateProfile = files[DCONF_SETTINGS_FILE] === null ? cleanUpDconfProfile : installDconfProfile;
+	const profileChecksum = updateProfile(root, previous.profileChecksum);
 	// a reset relies on this record, so keep it even if compiling fails
 	writeAppliedState(root, {
 		settings,
 		sourceChecksums,
 		monitorsChecksum: previous.monitorsChecksum,
+		profileChecksum,
 		originalAutomaticLogin: automaticLogin.original,
 	});
 	if (automaticLogin.contents !== null) {
@@ -81,9 +79,8 @@ const installSettings = (root: string, requested: Settings, images: RequestImage
 };
 
 const installMonitors = (root: string, contents: string): void => {
-	const data = new TextEncoder().encode(contents);
-	writeFile(pathInRoot(root, MONITORS_FILE), data);
-	writeAppliedState(root, { ...readAppliedState(root), monitorsChecksum: computeChecksum(data) });
+	writeFile(pathInRoot(root, MONITORS_FILE), contents);
+	writeAppliedState(root, { ...readAppliedState(root), monitorsChecksum: computeChecksum(contents) });
 };
 
 const removeMonitors = (root: string): void => {

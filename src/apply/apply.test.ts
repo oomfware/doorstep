@@ -14,6 +14,7 @@ import { applyMonitors, applySettings, resetSettings } from './apply.ts';
 import { readStockAutomaticLoginUser } from './automatic-login.ts';
 import { isApplied } from './plan.ts';
 
+const UPSTREAM_PROFILE_FILE = '/usr/share/dconf/profile/gdm';
 const CUSTOM_CONF_FILE = '/etc/gdm/custom.conf';
 const CUSTOM_CONF = '# mine\n\n[daemon]\nWaylandEnable=false\n';
 
@@ -230,7 +231,7 @@ describe('applySettings', () => {
 	it("uses Fedora's profile as is, and leaves its directories in place", async () => {
 		const root = useTempDir();
 		writeFile(
-			`${root}/usr/share/dconf/profile/gdm`,
+			`${root}${UPSTREAM_PROFILE_FILE}`,
 			'user-db:user\nsystem-db:gdm\nsystem-db:local\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n',
 		);
 		writeFile(`${root}/etc/dconf/db/gdm.d/locks/placeholder`, '');
@@ -246,6 +247,21 @@ describe('applySettings', () => {
 		expect(listDirectory(`${root}/etc/dconf/db/gdm.d`)).toEqual(['locks']);
 	});
 
+	it("adds the database to another tool's profile, and leaves it there", async () => {
+		const root = useTempDir();
+		const settings: Settings = { accentColor: 'red' };
+		writeFile(`${root}${DCONF_PROFILE_FILE}`, 'user-db:user\nsystem-db:mine\n');
+		expect(isApplied(root, settings)).toBe(false);
+
+		await applySettings({ root, settings });
+		expect(isApplied(root, settings)).toBe(true);
+		await resetSettings(root);
+
+		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(
+			'user-db:user\nsystem-db:gdm\nsystem-db:mine\n',
+		);
+	});
+
 	it("keeps another tool's dconf files and profile", async () => {
 		const root = useTempDir();
 		const profile = 'user-db:user\nfile-db:/usr/share/gdm/greeter-dconf-defaults\nsystem-db:gdm\n';
@@ -257,6 +273,63 @@ describe('applySettings', () => {
 
 		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(profile);
 		expect(listDirectory(`${root}/etc/dconf/db/gdm.d`)).toEqual(['01_gdm-config']);
+	});
+});
+
+describe('updates to GDM', () => {
+	const OLD_UPSTREAM = 'user-db:user\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n';
+	const NEW_UPSTREAM = 'user-db:user\nfile-db:/usr/share/gdm/moved-defaults\n';
+	const NEW_PROFILE = 'user-db:user\nsystem-db:gdm\nfile-db:/usr/share/gdm/moved-defaults\n';
+	const settings: Settings = { accentColor: 'red' };
+
+	const applyBeforeUpdate = async (): Promise<string> => {
+		const root = useTempDir();
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, OLD_UPSTREAM);
+		await applySettings({ root, settings });
+		return root;
+	};
+
+	it('follows a changed profile when applying again', async () => {
+		const root = await applyBeforeUpdate();
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_UPSTREAM);
+		expect(isApplied(root, settings)).toBe(false);
+
+		await applySettings({ root, settings });
+
+		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(NEW_PROFILE);
+		expect(isApplied(root, settings)).toBe(true);
+		await resetSettings(root);
+		expect(pathExists(`${root}${DCONF_PROFILE_FILE}`)).toBe(false);
+	});
+
+	it('removes an outdated profile on a reset', async () => {
+		const root = await applyBeforeUpdate();
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_UPSTREAM);
+
+		await resetSettings(root);
+
+		expect(pathExists(`${root}${DCONF_PROFILE_FILE}`)).toBe(false);
+		expect(pathExists(`${root}${APPLIED_STATE_FILE}`)).toBe(false);
+	});
+
+	it('updates the profile on a reset if another tool still needs it', async () => {
+		const root = await applyBeforeUpdate();
+		writeFile(`${root}/etc/dconf/db/gdm.d/01_gdm-config`, '[org/gnome/login-screen]\n');
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_UPSTREAM);
+
+		await resetSettings(root);
+
+		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(NEW_PROFILE);
+	});
+
+	it('drops the override once GDM reads the database itself', async () => {
+		const root = await applyBeforeUpdate();
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_PROFILE);
+
+		await applySettings({ root, settings });
+
+		expect(pathExists(`${root}${DCONF_PROFILE_FILE}`)).toBe(false);
+		expect(isApplied(root, settings)).toBe(true);
 	});
 });
 

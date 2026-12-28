@@ -6,11 +6,12 @@ import { readFile } from './fs.ts';
 /**
  * Compute the checksum used to recognize files.
  *
- * @param data file contents
+ * @param contents bytes or text of the file
  * @returns hexadecimal SHA-256 checksum
  * @throws {Error} if the checksum cannot be computed
  */
-export const computeChecksum = (data: Uint8Array): string => {
+export const computeChecksum = (contents: string | Uint8Array): string => {
+	const data = typeof contents === 'string' ? new TextEncoder().encode(contents) : contents;
 	const checksum = GLib.compute_checksum_for_data(GLib.ChecksumType.SHA256, data);
 	if (checksum === null) {
 		throw new Error('failed to compute checksum');

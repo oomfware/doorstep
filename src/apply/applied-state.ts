@@ -17,6 +17,8 @@ export interface AppliedState {
 	sourceChecksums: Partial<Record<ImageId, string>>;
 	/** SHA-256 checksum of the installed monitor configuration, or null if none was installed */
 	monitorsChecksum: string | null;
+	/** SHA-256 checksum of the generated dconf profile, or null if there is none */
+	profileChecksum: string | null;
 	/** automatic login keys from before Doorstep changed them, or null if it did not */
 	originalAutomaticLogin: AutomaticLogin | null;
 }
@@ -32,6 +34,7 @@ export const readAppliedState = (root: string): AppliedState => {
 		settings: {},
 		sourceChecksums: {},
 		monitorsChecksum: null,
+		profileChecksum: null,
 		originalAutomaticLogin: null,
 	};
 	let parsed: unknown;
@@ -46,6 +49,9 @@ export const readAppliedState = (root: string): AppliedState => {
 	state.settings = parseSettings(parsed.settings);
 	if (typeof parsed.monitorsChecksum === 'string') {
 		state.monitorsChecksum = parsed.monitorsChecksum;
+	}
+	if (typeof parsed.profileChecksum === 'string') {
+		state.profileChecksum = parsed.profileChecksum;
 	}
 	if (isRecord(parsed.originalAutomaticLogin)) {
 		const { enable, user } = parsed.originalAutomaticLogin;
