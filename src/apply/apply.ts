@@ -1,12 +1,12 @@
 import GLib from 'gi://GLib';
 
-import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
+import { IMAGES, IMAGE_IDS, usesImage } from '../greeter/images.ts';
 import { pathExists, readTextFile } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
 
 import { requestChange } from './privileged.ts';
 import { readImage } from './read-image.ts';
-import type { ImageData } from './requests.ts';
+import type { RequestImages } from './requests.ts';
 
 /** Options for {@link applySettings}. */
 export interface ApplySettingsOptions {
@@ -34,7 +34,7 @@ export interface ApplyMonitorsOptions {
  * @throws {Error} if an image is missing, or the change cannot be made
  */
 export const applySettings = async ({ root, settings }: ApplySettingsOptions): Promise<void> => {
-	const images: Partial<Record<ImageId, ImageData>> = {};
+	const images: RequestImages = {};
 	for (const image of IMAGE_IDS) {
 		const { settingId, installedFile } = IMAGES[image];
 		const path = settings[settingId];

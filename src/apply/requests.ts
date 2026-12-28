@@ -11,9 +11,12 @@ export interface ImageData {
 	data: Uint8Array;
 }
 
+/** Contents of the images to install; those left out are already in place or not used. */
+export type RequestImages = Partial<Record<ImageId, ImageData>>;
+
 /** Change to the system configuration, performed as root. */
 export type Request =
-	| { type: 'apply'; settings: Settings; images: Partial<Record<ImageId, ImageData>> }
+	| { type: 'apply'; settings: Settings; images: RequestImages }
 	| { type: 'install-monitors'; contents: string }
 	| { type: 'reset' };
 
@@ -42,7 +45,7 @@ export const parseRequest = (contents: string): Request => {
 	}
 	switch (parsed.type) {
 		case 'apply': {
-			const images: Partial<Record<ImageId, ImageData>> = {};
+			const images: RequestImages = {};
 			for (const image of IMAGE_IDS) {
 				const entry = isRecord(parsed.images) ? parsed.images[image] : undefined;
 				if (isRecord(entry) && typeof entry.data === 'string' && typeof entry.sourceChecksum === 'string') {

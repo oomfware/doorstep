@@ -6,7 +6,7 @@ import {
 	installDconfProfile,
 } from '../greeter/dconf-profile.ts';
 import { EXTENSION_UUID, isExtensionInstalled, needsExtension } from '../greeter/extension.ts';
-import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
+import { IMAGES, IMAGE_IDS, usesImage } from '../greeter/images.ts';
 import { computeChecksum } from '../lib/checksum.ts';
 import { pathExists, pathInRoot, readFile, removeFile, writeFile } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
@@ -14,7 +14,7 @@ import type { Settings } from '../settings/settings.ts';
 import { readAppliedState, writeAppliedState, type AppliedState } from './applied-state.ts';
 import { planAutomaticLogin } from './automatic-login.ts';
 import { renderFiles, toAppliedSettings } from './plan.ts';
-import type { ImageData, Request } from './requests.ts';
+import type { Request, RequestImages } from './requests.ts';
 
 /** Path where GNOME 49+ reads the system-wide monitor configuration, including for the login screen. */
 export const MONITORS_FILE = '/etc/xdg/monitors.xml';
@@ -27,11 +27,7 @@ export interface PerformRequestOptions {
 	request: Request;
 }
 
-const installSettings = (
-	root: string,
-	requested: Settings,
-	images: Partial<Record<ImageId, ImageData>>,
-): void => {
+const installSettings = (root: string, requested: Settings, images: RequestImages): void => {
 	const previous = readAppliedState(root);
 	const settings = toAppliedSettings(root, requested);
 	const sourceChecksums: AppliedState['sourceChecksums'] = {};
