@@ -23,3 +23,5 @@ doorstep apply --settings backup.json  # apply an exported file
 doorstep refresh                       # adapt applied settings to an updated GDM
 doorstep reset                         # undo everything except copied keyboard layouts
 ```
+
+the Arch package runs `doorstep refresh` when GDM's dconf profile changes.

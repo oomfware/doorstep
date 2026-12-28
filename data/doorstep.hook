@@ -1,0 +1,13 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = usr/share/dconf/profile/gdm
+# records what earlier versions applied, so that later changes to it are recognized
+Target = usr/lib/doorstep/main.js
+
+[Action]
+Description = Refreshing login screen settings...
+When = PostTransaction
+Exec = /usr/bin/doorstep refresh
