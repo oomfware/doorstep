@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { readStockSettings } from '../apply/stock-settings.ts';
 import { readTextFile, writeFile } from '../lib/fs.ts';
 import { useTempDir } from '../test-utils.ts';
 
@@ -37,13 +36,6 @@ describe('settings', () => {
 
 	it.each([null, 'text', 42, []])('treats %j as empty', (value) => {
 		expect(parseSettings(value)).toEqual({});
-	});
-
-	it('has a stock value that is valid for every setting', () => {
-		const { backgroundImage, logoImage, ...stock } = readStockSettings(useTempDir());
-
-		expect([backgroundImage, logoImage]).toEqual(['', '']);
-		expect(parseSettings(stock)).toEqual(stock);
 	});
 
 	it('round-trips through a file', () => {

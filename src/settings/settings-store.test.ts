@@ -1,12 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { readStockSettings } from '../apply/stock-settings.ts';
-import { useTempDir } from '../test-utils.ts';
-
 import { SettingsStore } from './settings-store.ts';
+import type { CompleteSettings } from './settings.ts';
 
 describe('SettingsStore', () => {
-	const stock = { ...readStockSettings(useTempDir()), cursorSize: 24, clockShowDate: true };
+	// the other settings are not needed here
+	const stock = { accentColor: 'blue', cursorSize: 24, clockShowDate: true } as CompleteSettings;
 
 	it('falls back to stock values and stores only changes', () => {
 		const store = new SettingsStore(stock, {});
