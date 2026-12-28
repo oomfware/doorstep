@@ -9,6 +9,5 @@ export default defineConfig({
 		format: 'esm',
 		comments: false,
 		cleanDir: true,
-		chunkFileNames: '[name].js',
 	},
 });
