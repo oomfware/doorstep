@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Doorstep
+Comment=Customize your login screen
+Exec=doorstep
+Icon=dev.oomfware.Doorstep
+Terminal=false
+StartupNotify=true
+Categories=GNOME;GTK;Settings;
+Keywords=login;greeter;GDM;background;wallpaper;lock;
