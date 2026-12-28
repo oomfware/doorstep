@@ -20,6 +20,12 @@ policy="$destdir$prefix/share/polkit-1/actions/$id.policy"
 desktop="$destdir$prefix/share/applications/$id.desktop"
 icon="$destdir$prefix/share/icons/hicolor/scalable/apps/$id.svg"
 
+update_icon_cache() {
+	if [ -z "$destdir" ] && command -v gtk-update-icon-cache > /dev/null; then
+		gtk-update-icon-cache -qtf "$prefix/share/icons/hicolor" || true
+	fi
+}
+
 if [ "${1:-}" = --uninstall ]; then
 	if [ -z "$destdir" ] && [ -e /etc/doorstep/applied.json ]; then
 		echo "the login screen still uses Doorstep; run 'doorstep reset' first" >&2
@@ -27,6 +33,8 @@ if [ "${1:-}" = --uninstall ]; then
 	fi
 	rm -rf "$lib" "$extension"
 	rm -f "$bin" "$policy" "$desktop" "$icon"
+	# a stale cache would hide the icon of a copy installed under another prefix
+	update_icon_cache
 	exit 0
 fi
 
@@ -48,6 +56,4 @@ install -Dm644 -t "$extension" "$source/extension/extension.js" "$source/extensi
 install -Dm644 "$source/data/$id.desktop" "$desktop"
 install -Dm644 "$source/data/$id.svg" "$icon"
 
-if [ -z "$destdir" ] && command -v gtk-update-icon-cache > /dev/null; then
-	gtk-update-icon-cache -qtf "$prefix/share/icons/hicolor" || true
-fi
+update_icon_cache
