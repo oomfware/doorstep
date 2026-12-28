@@ -10,7 +10,5 @@ export default defineConfig({
 		comments: false,
 		cleanDir: true,
 		chunkFileNames: '[name].js',
-		// pkexec starts the helper directly
-		banner: (chunk) => (chunk.name === 'helper' ? '#!/usr/bin/gjs -m' : ''),
 	},
 });

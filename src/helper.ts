@@ -1,3 +1,4 @@
+#!/usr/bin/gjs -m
 import Gio from 'gi://Gio';
 import System from 'system';
 
