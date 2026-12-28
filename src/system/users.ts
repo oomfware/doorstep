@@ -1,3 +1,4 @@
+import { mapDefined, unique } from '@mary-ext/array-fns';
 import GLib from 'gi://GLib';
 
 import { readTextFile } from '../lib/fs.ts';
@@ -12,21 +13,18 @@ const LAST_REGULAR_USER_ID = 60000;
  * @throws {GLib.Error} if the user database cannot be read
  */
 export const listUsers = (): string[] => {
-	const users = new Set<string>();
 	const currentUser = GLib.get_user_name();
-	if (currentUser !== null && currentUser !== 'root') {
-		users.add(currentUser);
-	}
-	for (const line of readTextFile('/etc/passwd').split('\n')) {
+	const currentUsers = currentUser !== null && currentUser !== 'root' ? [currentUser] : [];
+
+	const passwdUsers = mapDefined(readTextFile('/etc/passwd').split('\n'), (line) => {
 		const [name, , id, , , , shell = ''] = line.split(':');
 		const userId = Number(id);
-		if (
-			userId >= FIRST_REGULAR_USER_ID &&
-			userId <= LAST_REGULAR_USER_ID &&
-			!/(nologin|false)$/.test(shell)
-		) {
-			users.add(name);
+		if (userId < FIRST_REGULAR_USER_ID || userId > LAST_REGULAR_USER_ID || /(nologin|false)$/.test(shell)) {
+			return undefined;
 		}
-	}
-	return [...users].toSorted((a, b) => a.localeCompare(b));
+		return name;
+	});
+
+	// oxlint-disable-next-line unicorn/no-array-sort -- local array
+	return unique([...currentUsers, ...passwdUsers]).sort((a, b) => a.localeCompare(b));
 };

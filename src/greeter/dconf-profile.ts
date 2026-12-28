@@ -1,3 +1,4 @@
+import { difference } from '@mary-ext/array-fns';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
@@ -44,7 +45,7 @@ const readProfile = (root: string): string =>
 	readTextFileIfExists(pathInRoot(root, DCONF_PROFILE_FILE)) ?? readUpstreamProfile(root);
 
 const listSettingsFiles = (root: string): string[] =>
-	listDirectory(pathInRoot(root, DATABASE_DIRECTORY)).filter((name) => name !== 'locks');
+	difference(listDirectory(pathInRoot(root, DATABASE_DIRECTORY)), ['locks']);
 
 // Fedora's GDM package owns an empty directory for locks
 const hasDatabaseFiles = (root: string): boolean =>
@@ -148,7 +149,7 @@ export const cleanUpDconfProfile = (root: string): void => {
 const compileStockDatabase = (root: string, workDirectory: string): string => {
 	const source = pathInRoot(root, DATABASE_DIRECTORY);
 	const database = `${workDirectory}/gdm`;
-	const names = listSettingsFiles(root).filter((name) => name !== SETTINGS_FILE_NAME);
+	const names = difference(listSettingsFiles(root), [SETTINGS_FILE_NAME]);
 	for (const name of names) {
 		writeFile(`${database}.d/${name}`, readFile(`${source}/${name}`));
 	}

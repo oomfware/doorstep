@@ -1,19 +1,20 @@
+import { unique } from '@mary-ext/array-fns';
 import GLib from 'gi://GLib';
 
 import { listDirectory, pathExists } from '../lib/fs.ts';
 
 const listThemes = (requiredEntry: string): string[] => {
 	const dataDirs = [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()];
-	const themes = new Set<string>();
-	for (const dataDir of dataDirs) {
+	const themes = dataDirs.flatMap((dataDir) => {
 		const base = GLib.build_filenamev([dataDir, 'icons']);
-		for (const name of listDirectory(base)) {
-			if (pathExists(GLib.build_filenamev([base, name, requiredEntry]))) {
-				themes.add(name);
-			}
-		}
-	}
-	return [...themes].toSorted((a, b) => a.localeCompare(b));
+
+		return listDirectory(base).filter((name) => {
+			return pathExists(GLib.build_filenamev([base, name, requiredEntry]));
+		});
+	});
+
+	// oxlint-disable-next-line unicorn/no-array-sort -- local array
+	return unique(themes).sort((a, b) => a.localeCompare(b));
 };
 
 /**

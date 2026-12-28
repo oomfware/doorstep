@@ -1,3 +1,4 @@
+import { mapDefined } from '@mary-ext/array-fns';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
@@ -32,10 +33,10 @@ export const toSystemKeyboard = (
 	sources: readonly (readonly [string, string])[],
 	options: readonly string[],
 ): SystemKeyboard | null => {
-	const layouts = sources
-		.filter(([type]) => type === 'xkb')
-		.slice(0, MAX_LAYOUTS)
-		.map(([, id]) => id.split('+'));
+	const layouts = mapDefined(sources, ([type, id]) => (type === 'xkb' ? id.split('+') : undefined)).slice(
+		0,
+		MAX_LAYOUTS,
+	);
 	if (layouts.length === 0) {
 		return null;
 	}

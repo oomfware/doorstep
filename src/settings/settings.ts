@@ -114,7 +114,9 @@ export const parseSettings = (value: unknown): Settings => {
 		return {};
 	}
 	const valid = Object.entries(value).filter(([id, entry]) => isValidSetting(id, entry));
-	return Object.fromEntries(valid.toSorted(([left], [right]) => (left < right ? -1 : 1)));
+
+	// oxlint-disable-next-line unicorn/no-array-sort -- local array
+	return Object.fromEntries(valid.sort(([left], [right]) => (left < right ? -1 : 1)));
 };
 
 /**

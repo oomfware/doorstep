@@ -1,3 +1,4 @@
+import { chunked } from '@mary-ext/array-fns';
 import GLib from 'gi://GLib';
 
 import { applySettings, resetSettings } from './apply/apply.ts';
@@ -30,12 +31,10 @@ interface Options {
 
 const parseOptions = (args: readonly string[], allowed: readonly string[]): Options => {
 	const options: Options = { settingsFile: null, root: '/' };
-	for (let index = 0; index < args.length; index += 2) {
-		const name = args[index];
+	for (const [name, value] of chunked(args, 2)) {
 		if (!allowed.includes(name)) {
 			throw new UsageError(`unexpected argument '${name}'`);
 		}
-		const value = args[index + 1];
 		if (value === undefined) {
 			throw new UsageError(`option '${name}' requires a value`);
 		}
