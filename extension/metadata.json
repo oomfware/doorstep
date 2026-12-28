@@ -1,0 +1,7 @@
+{
+	"uuid": "doorstep@oomfware.dev",
+	"name": "Doorstep",
+	"description": "Applies the login screen appearance configured in Doorstep.",
+	"shell-version": ["49", "50", "51"],
+	"session-modes": ["gdm"]
+}
