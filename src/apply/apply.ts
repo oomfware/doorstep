@@ -1,6 +1,7 @@
 import GLib from 'gi://GLib';
 
 import { IMAGES, IMAGE_IDS, usesImage } from '../greeter/images.ts';
+import { isMonitorConfiguration } from '../greeter/monitors.ts';
 import { readTextFileIfExists } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
 
@@ -82,7 +83,7 @@ export const applyMonitors = async ({ root, sourceFile }: ApplyMonitorsOptions):
 	if (contents === null) {
 		throw new Error(`no monitor configuration found; change a display option in Settings to create it`);
 	}
-	if (!contents.includes('<monitors')) {
+	if (!isMonitorConfiguration(contents)) {
 		throw new Error(`'${sourceFile}' is not a monitor configuration`);
 	}
 	await requestChange({ root, request: { type: 'install-monitors', contents } });

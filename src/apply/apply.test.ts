@@ -4,6 +4,7 @@ import { readAutomaticLoginUser } from '../greeter/custom-conf.ts';
 import { DCONF_PROFILE_FILE, DCONF_SETTINGS_FILE } from '../greeter/dconf-profile.ts';
 import { GREETER_CONFIG_FILE, GREETER_STYLESHEET_FILE } from '../greeter/extension.ts';
 import { BACKGROUND_FILE, LOGO_FILE } from '../greeter/images.ts';
+import { MONITORS_FILE } from '../greeter/monitors.ts';
 import { listDirectory, pathExists, readTextFile, removeFile, writeFile } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
 import { useTempDir } from '../test-utils.ts';
@@ -11,7 +12,6 @@ import { useTempDir } from '../test-utils.ts';
 import { APPLIED_STATE_FILE, readAppliedState } from './applied-state.ts';
 import { applyMonitors, applySettings, resetSettings } from './apply.ts';
 import { readStockAutomaticLoginUser } from './automatic-login.ts';
-import { MONITORS_FILE } from './perform-request.ts';
 import { isApplied } from './plan.ts';
 
 const CUSTOM_CONF_FILE = '/etc/gdm/custom.conf';
