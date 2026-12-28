@@ -24,6 +24,8 @@ to check a change to the login screen without touching the live system, build, t
   let a request name a path to open, and validate every field in `parseRequest`
 - keep GTK out of everything `cli.ts` and `helper.ts` import, and load it from `main.ts` only on
   demand; they must work without a display
+- keep image decoding (`apply/read-image.ts`) out of everything `helper.ts` imports, so that
+  untrusted images are never decoded as root
 - before adding a dconf setting, check that something on the login screen reads it. the greeter runs
   only part of gnome-settings-daemon (see `gnome-session-basic-services.target`), and GDM locks some
   keys
