@@ -11,8 +11,8 @@ import { useTempDir } from '../test-utils.ts';
 import { APPLIED_STATE_FILE, readAppliedState } from './applied-state.ts';
 import { applyMonitors, applySettings, resetSettings } from './apply.ts';
 import { readStockAutomaticLoginUser } from './automatic-login.ts';
+import { MONITORS_FILE } from './perform-request.ts';
 import { isApplied } from './plan.ts';
-import { MONITORS_FILE, parseRequest, serializeRequest } from './requests.ts';
 
 const CUSTOM_CONF_FILE = '/etc/gdm/custom.conf';
 const CUSTOM_CONF = '# mine\n\n[daemon]\nWaylandEnable=false\n';
@@ -296,26 +296,5 @@ describe('applyMonitors', () => {
 		await expect(applyMonitors({ root, sourceFile })).rejects.toThrowError('no monitor configuration found');
 		writeFile(sourceFile, 'root:x:0:0\n');
 		await expect(applyMonitors({ root, sourceFile })).rejects.toThrowError('is not a monitor configuration');
-	});
-});
-
-describe('requests', () => {
-	it('round-trips binary data', () => {
-		const data = Uint8Array.from({ length: 256 }, (_, index) => index);
-		const request = {
-			type: 'apply',
-			settings: { accentColor: 'red' },
-			images: { logo: { sourceChecksum: 'abc', data } },
-		} as const;
-
-		expect(parseRequest(serializeRequest(request))).toEqual(request);
-	});
-
-	it('drops invalid settings and rejects unknown requests', () => {
-		expect(parseRequest('{"type":"apply","settings":{"topBarTextColor":"}"},"images":{"other":{}}}')).toEqual(
-			{ type: 'apply', settings: {}, images: {} },
-		);
-		expect(() => parseRequest('{"type":"run"}')).toThrowError('unknown request');
-		expect(() => parseRequest('[]')).toThrowError('malformed request');
 	});
 });

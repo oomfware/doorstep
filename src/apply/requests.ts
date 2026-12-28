@@ -1,24 +1,7 @@
 import GLib from 'gi://GLib';
 
-import { findCustomConf } from '../greeter/custom-conf.ts';
-import {
-	DCONF_SETTINGS_FILE,
-	cleanUpDconfProfile,
-	compileDatabase,
-	installDconfProfile,
-} from '../greeter/dconf-profile.ts';
-import { EXTENSION_UUID, isExtensionInstalled, needsExtension } from '../greeter/extension.ts';
-import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from '../greeter/images.ts';
-import { computeChecksum } from '../lib/checksum.ts';
-import { pathExists, pathInRoot, readFile, removeFile, writeFile } from '../lib/fs.ts';
+import { IMAGE_IDS, type ImageId } from '../greeter/images.ts';
 import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
-
-import { readAppliedState, writeAppliedState, type AppliedState } from './applied-state.ts';
-import { planAutomaticLogin } from './automatic-login.ts';
-import { renderFiles, toAppliedSettings } from './plan.ts';
-
-/** Path where GNOME 49+ reads the system-wide monitor configuration, including for the login screen. */
-export const MONITORS_FILE = '/etc/xdg/monitors.xml';
 
 /** Image contents to install. */
 export interface ImageData {
@@ -33,14 +16,6 @@ export type Request =
 	| { type: 'apply'; settings: Settings; images: Partial<Record<ImageId, ImageData>> }
 	| { type: 'install-monitors'; contents: string }
 	| { type: 'reset' };
-
-/** Options for {@link performRequest}. */
-export interface PerformRequestOptions {
-	/** root directory to change, or `/` for the live system */
-	root: string;
-	/** change to make */
-	request: Request;
-}
 
 /**
  * Serialize a request for the privileged helper.
@@ -87,112 +62,6 @@ export const parseRequest = (contents: string): Request => {
 		}
 		default: {
 			throw new Error('unknown request');
-		}
-	}
-};
-
-const applySettings = (
-	root: string,
-	requested: Settings,
-	images: Partial<Record<ImageId, ImageData>>,
-): void => {
-	const previous = readAppliedState(root);
-	const settings = toAppliedSettings(root, requested);
-	const sourceChecksums: AppliedState['sourceChecksums'] = {};
-
-	// check everything that can be checked before making the first change
-	if (root === '/' && needsExtension(settings) && !isExtensionInstalled()) {
-		throw new Error(`the '${EXTENSION_UUID}' shell extension is not installed`);
-	}
-	for (const image of IMAGE_IDS) {
-		const path = pathInRoot(root, IMAGES[image].installedFile);
-		if (usesImage(settings, image) && images[image] === undefined && !pathExists(path)) {
-			throw new Error(`the ${image} image is missing`);
-		}
-	}
-	const automaticLogin = planAutomaticLogin(root, settings.automaticLoginUser, previous);
-
-	for (const image of IMAGE_IDS) {
-		const path = pathInRoot(root, IMAGES[image].installedFile);
-		const contents = images[image];
-		if (!usesImage(settings, image)) {
-			removeFile(path);
-		} else if (contents === undefined) {
-			sourceChecksums[image] = previous.sourceChecksums[image];
-		} else {
-			writeFile(path, contents.data);
-			sourceChecksums[image] = contents.sourceChecksum;
-		}
-	}
-	const files = renderFiles(settings);
-	for (const [file, contents] of Object.entries(files)) {
-		if (contents === null) {
-			removeFile(pathInRoot(root, file));
-		} else {
-			writeFile(pathInRoot(root, file), contents);
-		}
-	}
-	if (files[DCONF_SETTINGS_FILE] !== null) {
-		installDconfProfile(root);
-	} else {
-		cleanUpDconfProfile(root);
-	}
-	// a reset relies on this record, so keep it even if compiling fails
-	writeAppliedState(root, {
-		settings,
-		sourceChecksums,
-		monitorsChecksum: previous.monitorsChecksum,
-		originalAutomaticLogin: automaticLogin.original,
-	});
-	if (automaticLogin.contents !== null) {
-		writeFile(findCustomConf(root), automaticLogin.contents);
-	}
-	compileDatabase(root);
-};
-
-const installMonitors = (root: string, contents: string): void => {
-	const data = new TextEncoder().encode(contents);
-	writeFile(pathInRoot(root, MONITORS_FILE), data);
-	writeAppliedState(root, { ...readAppliedState(root), monitorsChecksum: computeChecksum(data) });
-};
-
-const removeMonitors = (root: string): void => {
-	const state = readAppliedState(root);
-	const path = pathInRoot(root, MONITORS_FILE);
-	// leave the file alone if something else has replaced it
-	if (state.monitorsChecksum !== null && pathExists(path)) {
-		if (computeChecksum(readFile(path)) === state.monitorsChecksum) {
-			removeFile(path);
-		}
-	}
-	writeAppliedState(root, { ...state, monitorsChecksum: null });
-};
-
-/**
- * Change the system configuration. Requires write access to `root`.
- *
- * With any root other than `/`, only files below it are touched.
- *
- * @param options root directory and change to make
- * @throws {Error} if a required image or the shell extension is missing, or the dconf database cannot be
- *   compiled
- * @throws {GLib.Error} if a file cannot be read or written, or `custom.conf` is malformed
- */
-export const performRequest = ({ root, request }: PerformRequestOptions): void => {
-	switch (request.type) {
-		case 'apply': {
-			applySettings(root, request.settings, request.images);
-			break;
-		}
-		case 'install-monitors': {
-			installMonitors(root, request.contents);
-			break;
-		}
-		case 'reset': {
-			// compiling the dconf database comes last, since it fails if someone else's file is malformed
-			removeMonitors(root);
-			applySettings(root, {}, {});
-			break;
 		}
 	}
 };

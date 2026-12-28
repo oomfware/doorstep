@@ -1,7 +1,8 @@
 import Gio from 'gi://Gio';
 import System from 'system';
 
-import { parseRequest, performRequest } from './apply/requests.ts';
+import { performRequest } from './apply/perform-request.ts';
+import { parseRequest } from './apply/requests.ts';
 import { getErrorMessage } from './lib/errors.ts';
 
 // runs as root. everything it needs arrives on stdin, so it never opens a path chosen by the caller
