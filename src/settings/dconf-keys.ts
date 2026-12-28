@@ -250,3 +250,25 @@ export const listAccentColors = (): string[] => {
 	const range = lookupSchemaKey(DCONF_KEYS.accentColor)?.get_range().recursiveUnpack<[string, string[]]>();
 	return range?.[1] ?? [];
 };
+
+/**
+ * Read the settings stored in dconf keys, whichever place the keys are read from.
+ *
+ * @param readKey function that reads the value of a key; the schema guarantees its type
+ * @returns value of every dconf-backed setting, as far as `readKey` returned one
+ */
+export const readDconfSettings = (readKey: (definition: DconfKey) => unknown): DconfSettings => {
+	const values: Record<string, unknown> = {};
+	for (const [id, definition] of Object.entries(DCONF_KEYS)) {
+		values[id] = readKey(definition);
+	}
+	for (const [id, { action, timeout }] of Object.entries(SUSPEND_KEYS)) {
+		values[id] = readKey(action) === 'nothing' ? 0 : readKey(timeout);
+	}
+	if (values.colorScheme === DCONF_KEYS.colorScheme.excluded) {
+		values.colorScheme = 'default';
+	}
+	// both tables together cover every key, and the schemas guarantee the value types
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	return values as unknown as DconfSettings;
+};

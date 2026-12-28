@@ -1,4 +1,3 @@
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {
@@ -8,9 +7,8 @@ import {
 	createVariant,
 	isDconfKeyId,
 	isSuspendId,
-	isValidDconfValue,
 	lookupSchemaKey,
-	type DconfKey,
+	readDconfSettings,
 	type DconfSettings,
 	type DconfType,
 } from '../settings/dconf-keys.ts';
@@ -25,22 +23,6 @@ const SHELL = 'org.gnome.shell';
 
 const FALLBACK_VALUES: Record<DconfType, unknown> = { b: false, d: 0, i: 0, s: '', u: 0 };
 
-const readDconfSettings = (readKey: (definition: DconfKey) => unknown): DconfSettings => {
-	const values: Record<string, unknown> = {};
-	for (const [id, definition] of Object.entries(DCONF_KEYS)) {
-		values[id] = readKey(definition);
-	}
-	for (const [id, { action, timeout }] of Object.entries(SUSPEND_KEYS)) {
-		values[id] = readKey(action) === 'nothing' ? 0 : readKey(timeout);
-	}
-	if (values.colorScheme === DCONF_KEYS.colorScheme.excluded) {
-		values.colorScheme = 'default';
-	}
-	// both tables together cover every key, and the schemas guarantee the value types
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	return values as unknown as DconfSettings;
-};
-
 /**
  * Read the value every dconf-backed setting has when Doorstep changes nothing.
  *
@@ -53,25 +35,6 @@ export const readStockDconfSettings = (root: string): DconfSettings =>
 		const value = readGreeterValue(root, schema, key) ?? lookupSchemaKey(definition)?.get_default_value();
 		return value?.deepUnpack() ?? FALLBACK_VALUES[type];
 	});
-
-/**
- * Read the current user's desktop settings.
- *
- * @returns values from the current session, except for those that only exist on the login screen
- */
-export const readSessionSettings = (): Settings => {
-	const settings = readDconfSettings((definition) =>
-		lookupSchemaKey(definition) === null
-			? undefined
-			: new Gio.Settings({ schemaId: definition.schema }).get_value(definition.key).deepUnpack(),
-	);
-	return Object.fromEntries(
-		Object.entries(settings).filter(
-			([id, value]) =>
-				isValidDconfValue(id, value) && !(isDconfKeyId(id) && DCONF_KEYS[id].schema === LOGIN_SCREEN_SCHEMA),
-		),
-	);
-};
 
 /**
  * Render the GDM greeter's dconf settings file.

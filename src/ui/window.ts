@@ -8,8 +8,8 @@ import { readAppliedState } from '../apply/applied-state.ts';
 import { applySettings, resetSettings } from '../apply/apply.ts';
 import { isApplied } from '../apply/plan.ts';
 import { readStockSettings } from '../apply/stock-settings.ts';
-import { readSessionSettings } from '../greeter/dconf.ts';
 import { getErrorMessage } from '../lib/errors.ts';
+import { readSessionSettings } from '../settings/session-settings.ts';
 import { SettingsStore } from '../settings/settings-store.ts';
 import { defaultSettingsPath, loadSettings, saveSettings, type Settings } from '../settings/settings.ts';
 
