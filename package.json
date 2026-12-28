@@ -10,6 +10,7 @@
 		"dev": "rolldown -c --watch",
 		"fmt": "oxfmt",
 		"lint": "oxlint",
+		"release": "bumpp",
 		"start": "gjs -m dist/main.js",
 		"test": "vitest run"
 	},
@@ -28,6 +29,7 @@
 	"devDependencies": {
 		"@mary-ext/oxlint-rules": "^0.1.2",
 		"@oomfware/vitest-plugin-gjs": "^0.1.0",
+		"bumpp": "^12.3.0",
 		"oxfmt": "^0.83.0",
 		"oxlint": "^1.98.0",
 		"rolldown": "^1.6.0",

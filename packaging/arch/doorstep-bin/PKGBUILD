@@ -1,0 +1,30 @@
+pkgname=doorstep-bin
+pkgver=0.0.0
+pkgrel=1
+pkgdesc='Configuration editor for GDM (prebuilt)'
+arch=('any')
+url='https://github.com/oomfware/doorstep'
+license=('0BSD')
+depends=(
+	'dconf'
+	'gdk-pixbuf2'
+	'gdm'
+	'gjs'
+	'glib2'
+	'gnome-shell'
+	'gtk4'
+	'libadwaita'
+	'pango'
+	'polkit'
+)
+provides=('doorstep')
+conflicts=('doorstep')
+install=doorstep.install
+source=("$url/releases/download/v$pkgver/doorstep-v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+	cd "doorstep-v$pkgver"
+	DESTDIR="$pkgdir" PREFIX=/usr ./scripts/install.sh
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

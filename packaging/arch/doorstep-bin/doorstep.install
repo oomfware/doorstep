@@ -1,0 +1,6 @@
+pre_remove() {
+	# nothing can undo the changes to the login screen once the package is gone
+	if [ -e /etc/doorstep/applied.json ]; then
+		/usr/bin/doorstep reset
+	fi
+}
