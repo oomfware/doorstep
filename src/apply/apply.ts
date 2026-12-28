@@ -1,7 +1,7 @@
 import GLib from 'gi://GLib';
 
 import { IMAGES, IMAGE_IDS, usesImage } from '../greeter/images.ts';
-import { pathExists, readTextFile } from '../lib/fs.ts';
+import { readTextFileIfExists } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
 
 import { requestChange } from './privileged.ts';
@@ -78,10 +78,10 @@ export const defaultMonitorsPath = (): string =>
  * @throws {Error} if the source file is not a monitor configuration, or the change cannot be made
  */
 export const applyMonitors = async ({ root, sourceFile }: ApplyMonitorsOptions): Promise<void> => {
-	if (!pathExists(sourceFile)) {
+	const contents = readTextFileIfExists(sourceFile);
+	if (contents === null) {
 		throw new Error(`no monitor configuration found; change a display option in Settings to create it`);
 	}
-	const contents = readTextFile(sourceFile);
 	if (!contents.includes('<monitors')) {
 		throw new Error(`'${sourceFile}' is not a monitor configuration`);
 	}

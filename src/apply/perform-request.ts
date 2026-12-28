@@ -92,10 +92,12 @@ const removeMonitors = (root: string): void => {
 	const state = readAppliedState(root);
 	const path = pathInRoot(root, MONITORS_FILE);
 	// leave the file alone if something else has replaced it
-	if (state.monitorsChecksum !== null && pathExists(path)) {
-		if (computeChecksum(readFile(path)) === state.monitorsChecksum) {
-			removeFile(path);
-		}
+	if (
+		state.monitorsChecksum !== null &&
+		pathExists(path) &&
+		computeChecksum(readFile(path)) === state.monitorsChecksum
+	) {
+		removeFile(path);
 	}
 	writeAppliedState(root, { ...state, monitorsChecksum: null });
 };
