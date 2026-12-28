@@ -22,6 +22,10 @@ describe('requests', () => {
 		expect(() => parseRequest('[]')).toThrowError('malformed request');
 	});
 
+	it.each(['refresh', 'reset'])('ignores anything else in a %s request', (type) => {
+		expect(parseRequest(JSON.stringify({ type, root: '/tmp', path: '/etc/shadow' }))).toEqual({ type });
+	});
+
 	it('rejects other files as a monitor configuration', () => {
 		const parse = (contents: unknown) => parseRequest(JSON.stringify({ type: 'install-monitors', contents }));
 

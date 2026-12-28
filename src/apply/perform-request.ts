@@ -4,6 +4,7 @@ import {
 	cleanUpDconfProfile,
 	compileDatabase,
 	installDconfProfile,
+	refreshDconfProfile,
 } from '../greeter/dconf-profile.ts';
 import { EXTENSION_UUID, isExtensionInstalled, needsExtension } from '../greeter/extension.ts';
 import { IMAGES, IMAGE_IDS, usesImage } from '../greeter/images.ts';
@@ -12,7 +13,12 @@ import { computeChecksum } from '../lib/checksum.ts';
 import { pathExists, pathInRoot, readFile, removeFile, writeFile } from '../lib/fs.ts';
 import type { Settings } from '../settings/settings.ts';
 
-import { readAppliedState, writeAppliedState, type AppliedState } from './applied-state.ts';
+import {
+	readAppliedState,
+	updateProfileChecksum,
+	writeAppliedState,
+	type AppliedState,
+} from './applied-state.ts';
 import { planAutomaticLogin } from './automatic-login.ts';
 import { renderFiles, toAppliedSettings } from './plan.ts';
 import type { Request, RequestImages } from './requests.ts';
@@ -97,14 +103,21 @@ const removeMonitors = (root: string): void => {
 	writeAppliedState(root, { ...state, monitorsChecksum: null });
 };
 
+const refresh = (root: string): void =>
+	updateProfileChecksum(root, (checksum) => {
+		// version 0.1.0 recorded no checksum, but neither do we when no profile is needed, as for monitors
+		const needsProfile = checksum !== null || pathExists(pathInRoot(root, DCONF_SETTINGS_FILE));
+		return needsProfile ? refreshDconfProfile(root, checksum) : null;
+	});
+
 /**
  * Change the system configuration. Requires write access to `root`.
  *
  * With any root other than `/`, only files below it are touched.
  *
  * @param options root directory and change to make
- * @throws {Error} if a required image or the shell extension is missing, or the dconf database cannot be
- *   compiled
+ * @throws {Error} if a required image, the shell extension, or GDM's dconf profile is missing, or the dconf
+ *   database cannot be compiled
  * @throws {GLib.Error} if a file cannot be read or written, or `custom.conf` is malformed
  */
 export const performRequest = ({ root, request }: PerformRequestOptions): void => {
@@ -115,6 +128,10 @@ export const performRequest = ({ root, request }: PerformRequestOptions): void =
 		}
 		case 'install-monitors': {
 			installMonitors(root, request.contents);
+			break;
+		}
+		case 'refresh': {
+			refresh(root);
 			break;
 		}
 		case 'reset': {

@@ -20,5 +20,6 @@ Doorstep needs GDM and GNOME Shell 49 to 51.
 doorstep                               # open the settings window
 doorstep apply                         # apply your saved settings
 doorstep apply --settings backup.json  # apply an exported file
+doorstep refresh                       # adapt applied settings to an updated GDM
 doorstep reset                         # undo everything except copied keyboard layouts
 ```

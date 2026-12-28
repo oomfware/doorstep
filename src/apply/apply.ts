@@ -54,6 +54,16 @@ export const applySettings = async ({ root, settings }: ApplySettingsOptions): P
 };
 
 /**
+ * Bring what was applied up to date after an update to GDM. Does nothing if no settings are applied.
+ *
+ * @param root root directory, or `/` for the live system
+ * @returns a promise that resolves once everything is up to date
+ * @throws {Error} if GDM no longer has a dconf profile of its own, or the change cannot be made
+ */
+export const refreshSettings = (root: string): Promise<void> =>
+	requestChange({ root, request: { type: 'refresh' } });
+
+/**
  * Undo everything applied by Doorstep.
  *
  * @param root root directory to reset, or `/` for the live system

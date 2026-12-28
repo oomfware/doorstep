@@ -2,7 +2,7 @@ import GLib from 'gi://GLib';
 
 import { chunked } from '@mary-ext/array-fns';
 
-import { applySettings, resetSettings } from './apply/apply.ts';
+import { applySettings, refreshSettings, resetSettings } from './apply/apply.ts';
 import { getErrorMessage } from './lib/errors.ts';
 import { pathExists } from './lib/fs.ts';
 import { defaultSettingsPath, loadSettings } from './settings/settings.ts';
@@ -12,14 +12,15 @@ const USAGE = `usage: doorstep [COMMAND]
 Opens the settings window when run without a command.
 
 commands:
-  apply   apply saved settings to the login screen
-  reset   undo everything applied by Doorstep
-  help    show this help
+  apply     apply saved settings to the login screen
+  refresh   adapt applied settings to an updated GDM
+  reset     undo everything applied by Doorstep
+  help      show this help
 
 options for apply:
   --settings FILE   settings file to load (default: ~/.config/doorstep/settings.json)
 
-options for apply and reset:
+options for apply, refresh, and reset:
   --root DIR        change files under DIR instead of /, without authentication
 `;
 
@@ -57,6 +58,10 @@ const runCommand = async (command: string, args: readonly string[]): Promise<voi
 				throw new Error(`settings file '${settingsFile}' does not exist`);
 			}
 			await applySettings({ root, settings: loadSettings(settingsFile ?? defaultSettingsPath()) });
+			break;
+		}
+		case 'refresh': {
+			await refreshSettings(parseOptions(args, ['--root']).root);
 			break;
 		}
 		case 'reset': {

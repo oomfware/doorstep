@@ -9,8 +9,8 @@ import { listDirectory, pathExists, readTextFile, removeFile, writeFile } from '
 import type { Settings } from '../settings/settings.ts';
 import { useTempDir } from '../test-utils.ts';
 
-import { APPLIED_STATE_FILE, readAppliedState } from './applied-state.ts';
-import { applyMonitors, applySettings, resetSettings } from './apply.ts';
+import { APPLIED_STATE_FILE, readAppliedState, updateProfileChecksum } from './applied-state.ts';
+import { applyMonitors, applySettings, refreshSettings, resetSettings } from './apply.ts';
 import { readStockAutomaticLoginUser } from './automatic-login.ts';
 import { isApplied } from './plan.ts';
 
@@ -289,12 +289,15 @@ describe('updates to GDM', () => {
 		return root;
 	};
 
-	it('follows a changed profile when applying again', async () => {
+	it.each([
+		['refreshing', refreshSettings],
+		['applying again', (root: string) => applySettings({ root, settings })],
+	])('follows a changed profile when %s', async (_name, update) => {
 		const root = await applyBeforeUpdate();
 		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_UPSTREAM);
 		expect(isApplied(root, settings)).toBe(false);
 
-		await applySettings({ root, settings });
+		await update(root);
 
 		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(NEW_PROFILE);
 		expect(isApplied(root, settings)).toBe(true);
@@ -326,10 +329,69 @@ describe('updates to GDM', () => {
 		const root = await applyBeforeUpdate();
 		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_PROFILE);
 
-		await applySettings({ root, settings });
+		await refreshSettings(root);
 
 		expect(pathExists(`${root}${DCONF_PROFILE_FILE}`)).toBe(false);
 		expect(isApplied(root, settings)).toBe(true);
+	});
+
+	it('changes nothing if the profile is gone, and can still be reset', async () => {
+		const root = await applyBeforeUpdate();
+		const profile = readTextFile(`${root}${DCONF_PROFILE_FILE}`);
+		const state = readTextFile(`${root}${APPLIED_STATE_FILE}`);
+		removeFile(`${root}${UPSTREAM_PROFILE_FILE}`);
+
+		await expect(refreshSettings(root)).rejects.toThrowError('is missing');
+
+		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(profile);
+		expect(readTextFile(`${root}${APPLIED_STATE_FILE}`)).toBe(state);
+		await resetSettings(root);
+		expect(pathExists(`${root}${DCONF_PROFILE_FILE}`)).toBe(false);
+	});
+
+	it.each([
+		['edited since', 'user-db:user\nsystem-db:gdm\nsystem-db:mine\n'],
+		['without the database', 'user-db:user\n'],
+	])('leaves a profile %s alone', async (_name, profile) => {
+		const root = await applyBeforeUpdate();
+		writeFile(`${root}${DCONF_PROFILE_FILE}`, profile);
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_UPSTREAM);
+
+		await refreshSettings(root);
+
+		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(profile);
+	});
+
+	it('recognizes a profile from before checksums were recorded', async () => {
+		const root = await applyBeforeUpdate();
+		updateProfileChecksum(root, () => null);
+
+		await refreshSettings(root);
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_UPSTREAM);
+		await refreshSettings(root);
+
+		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(NEW_PROFILE);
+	});
+
+	it('keeps recorded settings that the installed GNOME version does not know', async () => {
+		const root = await applyBeforeUpdate();
+		const path = `${root}${APPLIED_STATE_FILE}`;
+		writeFile(path, readTextFile(path).replace('accentColor', 'futureSetting'));
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, NEW_UPSTREAM);
+
+		await refreshSettings(root);
+
+		expect(readTextFile(path)).toContain('futureSetting');
+		expect(readTextFile(`${root}${DCONF_PROFILE_FILE}`)).toBe(NEW_PROFILE);
+	});
+
+	it('does nothing if no settings are applied', async () => {
+		const root = useTempDir();
+		writeFile(`${root}${UPSTREAM_PROFILE_FILE}`, OLD_UPSTREAM);
+
+		await refreshSettings(root);
+
+		expect(listDirectory(root)).toEqual(['usr']);
 	});
 });
 

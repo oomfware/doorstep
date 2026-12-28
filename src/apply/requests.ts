@@ -21,6 +21,7 @@ export type RequestImages = Partial<Record<ImageId, ImageData>>;
 export type Request =
 	| { type: 'apply'; settings: Settings; images: RequestImages }
 	| { type: 'install-monitors'; contents: string }
+	| { type: 'refresh' }
 	| { type: 'reset' };
 
 /**
@@ -62,6 +63,9 @@ export const parseRequest = (contents: string): Request => {
 				throw new Error('malformed request');
 			}
 			return { type: 'install-monitors', contents: parsed.contents };
+		}
+		case 'refresh': {
+			return { type: 'refresh' };
 		}
 		case 'reset': {
 			return { type: 'reset' };

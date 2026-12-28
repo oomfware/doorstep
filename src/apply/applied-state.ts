@@ -23,6 +23,18 @@ export interface AppliedState {
 	originalAutomaticLogin: AutomaticLogin | null;
 }
 
+const readRecord = (root: string): Record<string, unknown> | null => {
+	try {
+		const parsed: unknown = JSON.parse(readTextFile(pathInRoot(root, APPLIED_STATE_FILE)));
+		return isRecord(parsed) ? parsed : null;
+	} catch {
+		return null;
+	}
+};
+
+const writeRecord = (root: string, record: object): void =>
+	writeFile(pathInRoot(root, APPLIED_STATE_FILE), `${JSON.stringify(record, null, '\t')}\n`);
+
 /**
  * Read the record of what was last applied.
  *
@@ -37,13 +49,8 @@ export const readAppliedState = (root: string): AppliedState => {
 		profileChecksum: null,
 		originalAutomaticLogin: null,
 	};
-	let parsed: unknown;
-	try {
-		parsed = JSON.parse(readTextFile(pathInRoot(root, APPLIED_STATE_FILE)));
-	} catch {
-		return state;
-	}
-	if (!isRecord(parsed)) {
+	const parsed = readRecord(root);
+	if (parsed === null) {
 		return state;
 	}
 	state.settings = parseSettings(parsed.settings);
@@ -80,15 +87,41 @@ export const readAppliedState = (root: string): AppliedState => {
  * @throws {GLib.Error} if the record cannot be written or removed
  */
 export const writeAppliedState = (root: string, state: AppliedState): void => {
-	const path = pathInRoot(root, APPLIED_STATE_FILE);
 	if (Object.keys(state.settings).length > 0 || state.monitorsChecksum !== null) {
-		writeFile(path, `${JSON.stringify(state, null, '\t')}\n`);
+		writeRecord(root, state);
 		return;
 	}
+	const path = pathInRoot(root, APPLIED_STATE_FILE);
 	removeFile(path);
 	const directory = GLib.path_get_dirname(path);
 	if (pathExists(directory)) {
 		// fails if someone else put files there, which is fine
 		GLib.rmdir(directory);
+	}
+};
+
+/**
+ * Update only the dconf profile's checksum in the record of what was last applied.
+ *
+ * Does nothing if there is no readable record. Settings are kept even if the installed GNOME version does not
+ * know them, so this is safe to use while the system is being updated.
+ *
+ * @param root root directory, or `/` for the live system
+ * @param update function that receives the recorded checksum and returns the one to record, either of which
+ *   is null if there is no generated profile
+ * @throws {GLib.Error} if the record cannot be written
+ */
+export const updateProfileChecksum = (
+	root: string,
+	update: (checksum: string | null) => string | null,
+): void => {
+	const record = readRecord(root);
+	if (record === null) {
+		return;
+	}
+	const checksum = typeof record.profileChecksum === 'string' ? record.profileChecksum : null;
+	const updated = update(checksum);
+	if (updated !== checksum) {
+		writeRecord(root, { ...record, profileChecksum: updated });
 	}
 };

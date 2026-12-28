@@ -19,6 +19,13 @@ describe('runCli', () => {
 		expect(await runCli('apply', ['--settings', `${root}/missing.json`, '--root', root])).toBe(1);
 	});
 
+	it('refreshes an alternate root', async () => {
+		const root = useTempDir();
+
+		expect(await runCli('refresh', ['--root', root])).toBe(0);
+		expect(await runCli('refresh', ['--settings', '/tmp/settings.json'])).toBe(2);
+	});
+
 	it('applies and resets an alternate root', async () => {
 		const root = useTempDir();
 		const settingsFile = `${useTempDir()}/settings.json`;
