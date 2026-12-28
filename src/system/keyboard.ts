@@ -1,6 +1,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import { getErrorMessage } from '../lib/errors.ts';
+
 const BUS_NAME = 'org.freedesktop.locale1';
 const OBJECT_PATH = '/org/freedesktop/locale1';
 
@@ -71,7 +73,7 @@ const call = (
 				try {
 					resolve(connection.call_finish(result));
 				} catch (error) {
-					reject(error instanceof Error ? error : new Error(String(error)));
+					reject(error instanceof Error ? error : new Error(getErrorMessage(error)));
 				}
 			},
 		);
@@ -84,8 +86,8 @@ const call = (
  * text console's layout are kept.
  *
  * @returns a promise that resolves once the layouts have been changed
- * @throws {Error} if there is no usable layout
- * @throws {GLib.Error} if authentication fails or the layouts cannot be changed
+ * @throws {Error} if there is no usable layout, authentication fails, or the layouts cannot be changed
+ * @throws {GLib.Error} if the system bus is not available
  */
 export const applyKeyboardLayouts = async (): Promise<void> => {
 	const keyboard = readSessionKeyboard();
