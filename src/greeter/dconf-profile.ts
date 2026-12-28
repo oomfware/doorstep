@@ -10,7 +10,7 @@ import {
 	readTextFileIfExists,
 	removeFile,
 	writeFile,
-} from './fs.ts';
+} from '../lib/fs.ts';
 
 /** Path of the administrator's override for the GDM greeter's dconf profile. */
 export const DCONF_PROFILE_FILE = '/etc/dconf/profile/gdm';

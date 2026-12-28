@@ -1,8 +1,9 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import { createTempDir, removeRecursively } from '../lib/fs.ts';
+
 import { writeStockProfile } from './dconf-profile.ts';
-import { createTempDir, removeRecursively } from './fs.ts';
 
 // distributions use this name for defaults that only apply to the login screen
 const GREETER_DESKTOP = 'GNOME-Greeter:GNOME';

@@ -1,12 +1,13 @@
 import GLib from 'gi://GLib';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { applySettings } from './apply.ts';
+import { applySettings } from '../apply/apply.ts';
+import { pathExists, writeFile } from '../lib/fs.ts';
+import { runCommand, useTempDir, writeDconfDatabase } from '../test-utils.ts';
+
 import { DCONF_SETTINGS_FILE } from './dconf-profile.ts';
 import { readStockDconfSettings } from './dconf.ts';
-import { pathExists, writeFile } from './fs.ts';
 import { readGreeterValue } from './greeter-values.ts';
-import { runCommand, useTempDir, writeDconfDatabase } from './test-utils.ts';
 
 const PROFILE_FILE = '/usr/share/dconf/profile/gdm';
 

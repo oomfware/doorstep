@@ -1,7 +1,7 @@
 import Gio from 'gi://Gio';
 import { afterEach } from 'vitest';
 
-import { createTempDir, readFile, removeRecursively, writeFile } from './fs.ts';
+import { createTempDir, readFile, removeRecursively, writeFile } from './lib/fs.ts';
 
 const tempDirs: string[] = [];
 

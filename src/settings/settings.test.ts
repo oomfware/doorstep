@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { readTextFile, writeFile } from './fs.ts';
+import { readStockSettings } from '../apply/stock-settings.ts';
+import { readTextFile, writeFile } from '../lib/fs.ts';
+import { useTempDir } from '../test-utils.ts';
+
 import { loadSettings, parseSettings, saveSettings, type Settings } from './settings.ts';
-import { readStockSettings } from './stock-settings.ts';
-import { useTempDir } from './test-utils.ts';
 
 describe('settings', () => {
 	it('keeps only valid settings', () => {

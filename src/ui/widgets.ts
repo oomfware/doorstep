@@ -4,9 +4,9 @@ import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
-import { listAccentColors, type ColorScheme } from '../dconf.ts';
-import { pathExists } from '../fs.ts';
-import type { Accessor } from '../settings-store.ts';
+import { listAccentColors, type ColorScheme } from '../greeter/dconf.ts';
+import { pathExists } from '../lib/fs.ts';
+import type { Accessor } from '../settings/settings-store.ts';
 
 /** A choice shown in a combo row. */
 export interface ComboChoice<T> {

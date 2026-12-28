@@ -9,7 +9,7 @@ if (command !== undefined && !command.startsWith('-')) {
 }
 
 // loaded on demand so that commands work without GTK and a display
-const { Application } = await import('./application.ts');
+const { Application } = await import('./ui/application.ts');
 const application = new Application({
 	applicationId: 'dev.oomfware.Doorstep',
 	flags: Gio.ApplicationFlags.DEFAULT_FLAGS,

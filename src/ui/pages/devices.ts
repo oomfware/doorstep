@@ -1,10 +1,9 @@
 import Adw from 'gi://Adw';
 
-import type { AccelProfile, PowerButtonAction, SendEvents } from '../dconf.ts';
-import { SETTING_RANGES } from '../settings.ts';
-
-import type { PageContext } from './context.ts';
-import { comboRow, labelChoices, rowGroup, spinRow, switchRow } from './widgets.ts';
+import type { AccelProfile, PowerButtonAction, SendEvents } from '../../greeter/dconf.ts';
+import { SETTING_RANGES } from '../../settings/settings.ts';
+import type { PageContext } from '../context.ts';
+import { comboRow, labelChoices, rowGroup, spinRow, switchRow } from '../widgets.ts';
 
 const ACCEL_PROFILES = labelChoices<AccelProfile>({
 	default: 'Device Default',

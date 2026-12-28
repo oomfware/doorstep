@@ -1,6 +1,7 @@
+import { STOCK_BACKGROUND, readStockDconfSettings } from '../greeter/dconf.ts';
+import type { CompleteSettings, CustomSettings } from '../settings/settings.ts';
+
 import { readStockAutomaticLoginUser } from './applied-state.ts';
-import { STOCK_BACKGROUND, readStockDconfSettings } from './dconf.ts';
-import type { CompleteSettings, CustomSettings } from './settings.ts';
 
 const STOCK_CUSTOM_SETTINGS: Omit<CustomSettings, 'automaticLoginUser'> = {
 	backgroundType: 'default',

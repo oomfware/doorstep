@@ -1,6 +1,6 @@
 import GLib from 'gi://GLib';
 
-import { listDirectory, pathExists } from './fs.ts';
+import { listDirectory, pathExists } from '../lib/fs.ts';
 
 const listThemes = (requiredEntry: string): string[] => {
 	const dataDirs = [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()];

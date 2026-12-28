@@ -1,10 +1,9 @@
 import Adw from 'gi://Adw';
 
-import type { ClockFormat } from '../dconf.ts';
-import { SETTING_RANGES, type BackgroundFit, type BackgroundType } from '../settings.ts';
-import { listCursorThemes, listIconThemes } from '../themes.ts';
-
-import type { PageContext } from './context.ts';
+import type { ClockFormat } from '../../greeter/dconf.ts';
+import { SETTING_RANGES, type BackgroundFit, type BackgroundType } from '../../settings/settings.ts';
+import { listCursorThemes, listIconThemes } from '../../system/themes.ts';
+import type { PageContext } from '../context.ts';
 import {
 	accentSelector,
 	colorRow,
@@ -19,7 +18,7 @@ import {
 	styleSelector,
 	switchRow,
 	toChoice,
-} from './widgets.ts';
+} from '../widgets.ts';
 
 const BACKGROUND_TYPES = labelChoices<BackgroundType>({
 	default: 'Default',

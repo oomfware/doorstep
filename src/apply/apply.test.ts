@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { readAutomaticLoginUser } from '../greeter/custom-conf.ts';
+import { DCONF_PROFILE_FILE, DCONF_SETTINGS_FILE } from '../greeter/dconf-profile.ts';
+import { BACKGROUND_FILE, LOGO_FILE } from '../greeter/dconf.ts';
+import { GREETER_CONFIG_FILE, GREETER_STYLESHEET_FILE } from '../greeter/extension.ts';
+import { listDirectory, pathExists, readTextFile, removeFile, writeFile } from '../lib/fs.ts';
+import type { Settings } from '../settings/settings.ts';
+import { useTempDir } from '../test-utils.ts';
+
 import {
 	APPLIED_STATE_FILE,
 	isApplied,
@@ -7,14 +15,7 @@ import {
 	readStockAutomaticLoginUser,
 } from './applied-state.ts';
 import { applyMonitors, applySettings, resetSettings } from './apply.ts';
-import { readAutomaticLoginUser } from './custom-conf.ts';
-import { DCONF_PROFILE_FILE, DCONF_SETTINGS_FILE } from './dconf-profile.ts';
-import { BACKGROUND_FILE, LOGO_FILE } from './dconf.ts';
-import { listDirectory, pathExists, readTextFile, removeFile, writeFile } from './fs.ts';
-import { GREETER_CONFIG_FILE, GREETER_STYLESHEET_FILE } from './greeter-style.ts';
 import { MONITORS_FILE, parseRequest, serializeRequest } from './requests.ts';
-import type { Settings } from './settings.ts';
-import { useTempDir } from './test-utils.ts';
 
 const CUSTOM_CONF_FILE = '/etc/gdm/custom.conf';
 const CUSTOM_CONF = '# mine\n\n[daemon]\nWaylandEnable=false\n';

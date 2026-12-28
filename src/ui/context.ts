@@ -1,4 +1,4 @@
-import type { SettingsStore } from '../settings-store.ts';
+import type { SettingsStore } from '../settings/settings-store.ts';
 
 /** Shared state passed to page builders. */
 export interface PageContext {

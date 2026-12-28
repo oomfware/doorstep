@@ -2,10 +2,11 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import { describe, expect, it } from 'vitest';
 
+import { readStockSettings } from '../apply/stock-settings.ts';
+import { parseSettings, type Settings } from '../settings/settings.ts';
+import { useTempDir, writeDconfDatabase } from '../test-utils.ts';
+
 import { listAccentColors, readSessionSettings, renderDconf } from './dconf.ts';
-import { parseSettings, type Settings } from './settings.ts';
-import { readStockSettings } from './stock-settings.ts';
-import { useTempDir, writeDconfDatabase } from './test-utils.ts';
 
 GLib.setenv('GSETTINGS_BACKEND', 'memory', true);
 

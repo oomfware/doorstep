@@ -1,8 +1,9 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import { getErrorMessage } from './errors.ts';
-import { pathExists } from './fs.ts';
+import { getErrorMessage } from '../lib/errors.ts';
+import { pathExists } from '../lib/fs.ts';
+
 import { performRequest, serializeRequest, type PerformRequestOptions } from './requests.ts';
 
 const isRootUser = (): boolean => new Gio.Credentials().get_unix_user() === 0;

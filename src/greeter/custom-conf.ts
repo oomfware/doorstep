@@ -1,6 +1,6 @@
 import GLib from 'gi://GLib';
 
-import { pathExists, pathInRoot, readTextFileIfExists } from './fs.ts';
+import { pathExists, pathInRoot, readTextFileIfExists } from '../lib/fs.ts';
 
 // Debian and its derivatives rename GDM to gdm3, and Debian itself renames the file too
 const GDM3_DIRECTORY = '/etc/gdm3';

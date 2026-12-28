@@ -1,11 +1,12 @@
 import GLib from 'gi://GLib';
 
+import { pathExists, readTextFile } from '../lib/fs.ts';
+import type { Settings } from '../settings/settings.ts';
+
 import { IMAGES, IMAGE_IDS, usesImage, type ImageId } from './applied-state.ts';
-import { pathExists, readTextFile } from './fs.ts';
-import { readImage } from './images.ts';
 import { requestChange } from './privileged.ts';
+import { readImage } from './read-image.ts';
 import type { ImageData } from './requests.ts';
-import type { Settings } from './settings.ts';
 
 /** Options for {@link applySettings}. */
 export interface ApplySettingsOptions {

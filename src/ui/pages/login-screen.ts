@@ -1,9 +1,8 @@
 import Adw from 'gi://Adw';
 
-import type { LogoType } from '../settings.ts';
-import { listUsers } from '../users.ts';
-
-import type { PageContext } from './context.ts';
+import type { LogoType } from '../../settings/settings.ts';
+import { listUsers } from '../../system/users.ts';
+import type { PageContext } from '../context.ts';
 import {
 	comboRow,
 	entryRow,
@@ -13,7 +12,7 @@ import {
 	showWhen,
 	switchRow,
 	toChoice,
-} from './widgets.ts';
+} from '../widgets.ts';
 
 const LOGO_TYPES = labelChoices<LogoType>({
 	default: 'Default',

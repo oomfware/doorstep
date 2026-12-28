@@ -1,9 +1,9 @@
 import GLib from 'gi://GLib';
 
-import { applySettings, resetSettings } from './apply.ts';
-import { getErrorMessage } from './errors.ts';
-import { pathExists } from './fs.ts';
-import { defaultSettingsPath, loadSettings } from './settings.ts';
+import { applySettings, resetSettings } from './apply/apply.ts';
+import { getErrorMessage } from './lib/errors.ts';
+import { pathExists } from './lib/fs.ts';
+import { defaultSettingsPath, loadSettings } from './settings/settings.ts';
 
 const USAGE = `usage: doorstep [COMMAND]
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { useTempDir } from '../test-utils.ts';
+
 import { listDirectory, pathExists, pathInRoot, readTextFile, removeFile, writeFile } from './fs.ts';
-import { useTempDir } from './test-utils.ts';
 
 describe('pathInRoot', () => {
 	it('leaves paths unchanged for the live root', () => {

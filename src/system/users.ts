@@ -1,6 +1,6 @@
 import GLib from 'gi://GLib';
 
-import { readTextFile } from './fs.ts';
+import { readTextFile } from '../lib/fs.ts';
 
 const FIRST_REGULAR_USER_ID = 1000;
 const LAST_REGULAR_USER_ID = 60000;

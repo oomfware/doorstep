@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { readStockSettings } from '../apply/stock-settings.ts';
+import { useTempDir } from '../test-utils.ts';
+
 import { SettingsStore } from './settings-store.ts';
-import { readStockSettings } from './stock-settings.ts';
-import { useTempDir } from './test-utils.ts';
 
 describe('SettingsStore', () => {
 	const stock = { ...readStockSettings(useTempDir()), cursorSize: 24, clockShowDate: true };

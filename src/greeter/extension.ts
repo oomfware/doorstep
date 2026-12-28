@@ -1,4 +1,4 @@
-import type { Settings } from './settings.ts';
+import type { Settings } from '../settings/settings.ts';
 
 /** Path of the configuration read by the login screen extension. */
 export const GREETER_CONFIG_FILE = '/etc/doorstep/greeter.json';

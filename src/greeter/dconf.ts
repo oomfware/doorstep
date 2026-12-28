@@ -1,9 +1,10 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import { needsExtension } from './greeter-style.ts';
+import type { Settings } from '../settings/settings.ts';
+
+import { needsExtension } from './extension.ts';
 import { readGreeterValue } from './greeter-values.ts';
-import type { Settings } from './settings.ts';
 
 /** Color schemes supported by the login screen; `default` is dark. */
 export type ColorScheme = 'default' | 'prefer-light';

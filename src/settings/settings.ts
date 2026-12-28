@@ -1,8 +1,8 @@
 import GLib from 'gi://GLib';
 
-import { DCONF_RANGES, isValidDconfValue, type DconfSettings } from './dconf.ts';
-import { getErrorMessage } from './errors.ts';
-import { readTextFileIfExists, writeFile } from './fs.ts';
+import { DCONF_RANGES, isValidDconfValue, type DconfSettings } from '../greeter/dconf.ts';
+import { getErrorMessage } from '../lib/errors.ts';
+import { readTextFileIfExists, writeFile } from '../lib/fs.ts';
 
 const BACKGROUND_TYPES = ['default', 'image', 'color'] as const;
 const BACKGROUND_FITS = ['zoom', 'spanned', 'wallpaper'] as const;

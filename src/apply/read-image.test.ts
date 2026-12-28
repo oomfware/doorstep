@@ -1,9 +1,10 @@
 import GdkPixbuf from 'gi://GdkPixbuf';
 import { describe, expect, it } from 'vitest';
 
-import { readFile, writeFile } from './fs.ts';
-import { fitImageSize, readImage } from './images.ts';
-import { useTempDir } from './test-utils.ts';
+import { readFile, writeFile } from '../lib/fs.ts';
+import { useTempDir } from '../test-utils.ts';
+
+import { fitImageSize, readImage } from './read-image.ts';
 
 const createImage = (path: string, width: number, height: number): void => {
 	const pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, false, 8, width, height);

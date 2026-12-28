@@ -1,10 +1,9 @@
 import Adw from 'gi://Adw';
 
-import { applyMonitors, defaultMonitorsPath } from '../apply.ts';
-import { applyKeyboardLayouts } from '../keyboard.ts';
-
-import type { PageContext } from './context.ts';
-import { actionRow, rowGroup } from './widgets.ts';
+import { applyMonitors, defaultMonitorsPath } from '../../apply/apply.ts';
+import { applyKeyboardLayouts } from '../../system/keyboard.ts';
+import type { PageContext } from '../context.ts';
+import { actionRow, rowGroup } from '../widgets.ts';
 
 /**
  * Build the page for copying system-wide configuration from the current session.

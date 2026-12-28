@@ -7,17 +7,21 @@ import {
 	readAutomaticLoginUser,
 	readCustomConf,
 	type AutomaticLogin,
-} from './custom-conf.ts';
-import { DCONF_SETTINGS_FILE, isDatabaseCompiled, isDconfProfileInstalled } from './dconf-profile.ts';
-import { BACKGROUND_FILE, LOGO_FILE, readStockDconfSettings, renderDconf } from './dconf.ts';
-import { pathExists, pathInRoot, readFile, readTextFile, readTextFileIfExists } from './fs.ts';
+} from '../greeter/custom-conf.ts';
+import {
+	DCONF_SETTINGS_FILE,
+	isDatabaseCompiled,
+	isDconfProfileInstalled,
+} from '../greeter/dconf-profile.ts';
+import { BACKGROUND_FILE, LOGO_FILE, readStockDconfSettings, renderDconf } from '../greeter/dconf.ts';
 import {
 	GREETER_CONFIG_FILE,
 	GREETER_STYLESHEET_FILE,
 	renderGreeterConfig,
 	renderGreeterStylesheet,
-} from './greeter-style.ts';
-import { isRecord, parseSettings, type Settings } from './settings.ts';
+} from '../greeter/extension.ts';
+import { pathExists, pathInRoot, readFile, readTextFile, readTextFileIfExists } from '../lib/fs.ts';
+import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
 
 /** Path of the record of what was last applied. */
 export const APPLIED_STATE_FILE = '/etc/doorstep/applied.json';

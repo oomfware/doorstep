@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { isApplied } from './applied-state.ts';
+import { isApplied } from './apply/applied-state.ts';
 import { runCli } from './cli.ts';
-import { saveSettings, type Settings } from './settings.ts';
+import { saveSettings, type Settings } from './settings/settings.ts';
 import { useTempDir } from './test-utils.ts';
 
 describe('runCli', () => {

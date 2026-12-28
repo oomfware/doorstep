@@ -1,7 +1,7 @@
 import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
 
-import { listAccentColors } from '../dconf.ts';
+import { listAccentColors } from '../greeter/dconf.ts';
 
 const STYLE_RULES = [
 	'.accent-button {',

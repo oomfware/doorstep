@@ -1,6 +1,23 @@
 import GLib from 'gi://GLib';
 
 import {
+	findCustomConf,
+	readCustomConf,
+	restoreAutomaticLogin,
+	setAutomaticLoginUser,
+} from '../greeter/custom-conf.ts';
+import {
+	DCONF_SETTINGS_FILE,
+	cleanUpDconfProfile,
+	compileDatabase,
+	installDconfProfile,
+} from '../greeter/dconf-profile.ts';
+import { EXTENSION_UUID } from '../greeter/dconf.ts';
+import { needsExtension } from '../greeter/extension.ts';
+import { pathExists, pathInRoot, readFile, removeFile, writeFile } from '../lib/fs.ts';
+import { isRecord, parseSettings, type Settings } from '../settings/settings.ts';
+
+import {
 	APPLIED_STATE_FILE,
 	IMAGES,
 	IMAGE_IDS,
@@ -14,22 +31,6 @@ import {
 	type AppliedState,
 	type ImageId,
 } from './applied-state.ts';
-import {
-	findCustomConf,
-	readCustomConf,
-	restoreAutomaticLogin,
-	setAutomaticLoginUser,
-} from './custom-conf.ts';
-import {
-	DCONF_SETTINGS_FILE,
-	cleanUpDconfProfile,
-	compileDatabase,
-	installDconfProfile,
-} from './dconf-profile.ts';
-import { EXTENSION_UUID } from './dconf.ts';
-import { pathExists, pathInRoot, readFile, removeFile, writeFile } from './fs.ts';
-import { needsExtension } from './greeter-style.ts';
-import { isRecord, parseSettings, type Settings } from './settings.ts';
 
 /** Path where GNOME 49+ reads the system-wide monitor configuration, including for the login screen. */
 export const MONITORS_FILE = '/etc/xdg/monitors.xml';

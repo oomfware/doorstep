@@ -4,20 +4,21 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 
-import { isApplied, readAppliedState } from './applied-state.ts';
-import { applySettings, resetSettings } from './apply.ts';
-import { readSessionSettings } from './dconf.ts';
-import { getErrorMessage } from './errors.ts';
-import { SettingsStore } from './settings-store.ts';
-import { defaultSettingsPath, loadSettings, saveSettings, type Settings } from './settings.ts';
-import { readStockSettings } from './stock-settings.ts';
-import { createAppearancePage } from './ui/appearance.ts';
-import type { PageContext } from './ui/context.ts';
-import { createDevicesPage } from './ui/devices.ts';
-import { createLoginScreenPage } from './ui/login-screen.ts';
-import { loadStyle } from './ui/style.ts';
-import { createSystemPage } from './ui/system.ts';
-import { createFileDialog, getChosenPath } from './ui/widgets.ts';
+import { isApplied, readAppliedState } from '../apply/applied-state.ts';
+import { applySettings, resetSettings } from '../apply/apply.ts';
+import { readStockSettings } from '../apply/stock-settings.ts';
+import { readSessionSettings } from '../greeter/dconf.ts';
+import { getErrorMessage } from '../lib/errors.ts';
+import { SettingsStore } from '../settings/settings-store.ts';
+import { defaultSettingsPath, loadSettings, saveSettings, type Settings } from '../settings/settings.ts';
+
+import type { PageContext } from './context.ts';
+import { createAppearancePage } from './pages/appearance.ts';
+import { createDevicesPage } from './pages/devices.ts';
+import { createLoginScreenPage } from './pages/login-screen.ts';
+import { createSystemPage } from './pages/system.ts';
+import { loadStyle } from './style.ts';
+import { createFileDialog, getChosenPath } from './widgets.ts';
 
 const PAGE_BUILDERS = [createAppearancePage, createLoginScreenPage, createDevicesPage, createSystemPage];
 

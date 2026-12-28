@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { renderGreeterConfig, renderGreeterStylesheet } from './greeter-style.ts';
+import { renderGreeterConfig, renderGreeterStylesheet } from './extension.ts';
 
 describe('renderGreeterConfig', () => {
 	it('is not needed for the stock background', () => {
