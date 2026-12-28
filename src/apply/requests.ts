@@ -1,6 +1,8 @@
 import GLib from 'gi://GLib';
 
 import { IMAGE_IDS, type ImageId } from '../greeter/images.ts';
+import { isMonitorConfiguration } from '../greeter/monitors.ts';
+import { isChecksum } from '../lib/checksum.ts';
 import { isRecord } from '../lib/json.ts';
 import { parseSettings, type Settings } from '../settings/settings.ts';
 
@@ -49,14 +51,14 @@ export const parseRequest = (contents: string): Request => {
 			const images: RequestImages = {};
 			for (const image of IMAGE_IDS) {
 				const entry = isRecord(parsed.images) ? parsed.images[image] : undefined;
-				if (isRecord(entry) && typeof entry.data === 'string' && typeof entry.sourceChecksum === 'string') {
+				if (isRecord(entry) && typeof entry.data === 'string' && isChecksum(entry.sourceChecksum)) {
 					images[image] = { sourceChecksum: entry.sourceChecksum, data: GLib.base64_decode(entry.data) };
 				}
 			}
 			return { type: 'apply', settings: parseSettings(parsed.settings), images };
 		}
 		case 'install-monitors': {
-			if (typeof parsed.contents !== 'string') {
+			if (typeof parsed.contents !== 'string' || !isMonitorConfiguration(parsed.contents)) {
 				throw new Error('malformed request');
 			}
 			return { type: 'install-monitors', contents: parsed.contents };

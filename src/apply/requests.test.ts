@@ -8,7 +8,7 @@ describe('requests', () => {
 		const request = {
 			type: 'apply',
 			settings: { accentColor: 'red' },
-			images: { logo: { sourceChecksum: 'abc', data } },
+			images: { logo: { sourceChecksum: 'ab'.repeat(32), data } },
 		} as const;
 
 		expect(parseRequest(serializeRequest(request))).toEqual(request);
@@ -20,5 +20,23 @@ describe('requests', () => {
 		);
 		expect(() => parseRequest('{"type":"run"}')).toThrowError('unknown request');
 		expect(() => parseRequest('[]')).toThrowError('malformed request');
+	});
+
+	it('rejects other files as a monitor configuration', () => {
+		const parse = (contents: unknown) => parseRequest(JSON.stringify({ type: 'install-monitors', contents }));
+
+		expect(parse('<monitors version="2"/>')).toMatchObject({ type: 'install-monitors' });
+		expect(() => parse('root:x:0:0')).toThrowError('malformed request');
+		expect(() => parse(1)).toThrowError('malformed request');
+	});
+
+	it('drops images with a malformed checksum', () => {
+		const images = { logo: { sourceChecksum: 'abc', data: '' } };
+
+		expect(parseRequest(JSON.stringify({ type: 'apply', settings: {}, images }))).toEqual({
+			type: 'apply',
+			settings: {},
+			images: {},
+		});
 	});
 });

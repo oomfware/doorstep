@@ -18,6 +18,15 @@ export const computeChecksum = (data: Uint8Array): string => {
 	return checksum;
 };
 
+/**
+ * Check whether a value has the format of a checksum.
+ *
+ * @param value value to check
+ * @returns whether it could be a result of {@link computeChecksum}
+ */
+export const isChecksum = (value: unknown): value is string =>
+	typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+
 // the settings window compares images after every change, so avoid hashing unchanged files again
 const checksumCache = new Map<string, { version: string; checksum: string }>();
 
