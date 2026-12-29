@@ -17,7 +17,7 @@ jobs:
       - name: install what tests use
         run: |
           pacman -Syu --noconfirm --needed \
-            dconf gdk-pixbuf2 gjs gnome-settings-daemon gsettings-desktop-schemas libgdm librsvg
+            dconf gdk-pixbuf2 gjs gnome-settings-daemon gsettings-desktop-schemas libatomic libgdm librsvg
 
       - uses: actions/checkout@v7
 
