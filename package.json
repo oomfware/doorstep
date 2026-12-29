@@ -24,7 +24,8 @@
 		"@girs/gobject-2.0": "^5.6.0",
 		"@girs/gtk-4.0": "^5.6.0",
 		"@girs/pango-1.0": "^5.6.0",
-		"@mary-ext/array-fns": "^0.1.0"
+		"@mary-ext/array-fns": "^0.1.0",
+		"valibot": "^1.6.0"
 	},
 	"devDependencies": {
 		"@mary-ext/oxlint-rules": "^0.1.2",

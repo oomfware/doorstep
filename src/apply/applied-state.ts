@@ -1,27 +1,36 @@
 import GLib from 'gi://GLib';
 
-import type { AutomaticLogin } from '../greeter/custom-conf.ts';
-import { IMAGE_IDS, type ImageId } from '../greeter/images.ts';
+import * as v from 'valibot';
+
+import { IMAGE_IDS } from '../greeter/images.ts';
 import { pathExists, pathInRoot, readTextFile, removeFile, writeFile } from '../lib/fs.ts';
 import { isRecord } from '../lib/json.ts';
-import { parseSettings, type Settings } from '../settings/settings.ts';
+import { validEntries } from '../lib/schemas.ts';
+import { LenientSettingsSchema } from '../settings/settings.ts';
 
 /** Path of the record of what was last applied. */
 export const APPLIED_STATE_FILE = '/etc/doorstep/applied.json';
 
-/** Record of what was last applied. */
-export interface AppliedState {
+const NullableStringSchema = v.fallback(v.nullable(v.string()), null);
+
+const AutomaticLoginSchema = v.object({ enable: NullableStringSchema, user: NullableStringSchema });
+
+// older versions recorded less, and a damaged record must not get in the way of a reset
+const AppliedStateSchema = v.object({
 	/** applied settings, with image paths pointing at the installed copies */
-	settings: Settings;
+	settings: LenientSettingsSchema,
 	/** SHA-256 checksums of the original images, which may have been shrunk before being installed */
-	sourceChecksums: Partial<Record<ImageId, string>>;
+	sourceChecksums: v.fallback(validEntries(v.entriesFromList(IMAGE_IDS, v.string())), {}),
 	/** SHA-256 checksum of the installed monitor configuration, or null if none was installed */
-	monitorsChecksum: string | null;
+	monitorsChecksum: NullableStringSchema,
 	/** SHA-256 checksum of the generated dconf profile, or null if there is none */
-	profileChecksum: string | null;
+	profileChecksum: NullableStringSchema,
 	/** automatic login keys from before Doorstep changed them, or null if it did not */
-	originalAutomaticLogin: AutomaticLogin | null;
-}
+	originalAutomaticLogin: v.fallback(v.nullable(AutomaticLoginSchema), null),
+});
+
+/** Record of what was last applied. */
+export type AppliedState = v.InferOutput<typeof AppliedStateSchema>;
 
 const readRecord = (root: string): Record<string, unknown> | null => {
 	try {
@@ -41,40 +50,8 @@ const writeRecord = (root: string, record: object): void =>
  * @param root root directory, or `/` for the live system
  * @returns the record, or an empty one if it is missing or unreadable
  */
-export const readAppliedState = (root: string): AppliedState => {
-	const state: AppliedState = {
-		settings: {},
-		sourceChecksums: {},
-		monitorsChecksum: null,
-		profileChecksum: null,
-		originalAutomaticLogin: null,
-	};
-	const parsed = readRecord(root);
-	if (parsed === null) {
-		return state;
-	}
-	state.settings = parseSettings(parsed.settings);
-	if (typeof parsed.monitorsChecksum === 'string') {
-		state.monitorsChecksum = parsed.monitorsChecksum;
-	}
-	if (typeof parsed.profileChecksum === 'string') {
-		state.profileChecksum = parsed.profileChecksum;
-	}
-	if (isRecord(parsed.originalAutomaticLogin)) {
-		const { enable, user } = parsed.originalAutomaticLogin;
-		state.originalAutomaticLogin = {
-			enable: typeof enable === 'string' ? enable : null,
-			user: typeof user === 'string' ? user : null,
-		};
-	}
-	for (const image of IMAGE_IDS) {
-		const checksum = isRecord(parsed.sourceChecksums) ? parsed.sourceChecksums[image] : undefined;
-		if (typeof checksum === 'string') {
-			state.sourceChecksums[image] = checksum;
-		}
-	}
-	return state;
-};
+export const readAppliedState = (root: string): AppliedState =>
+	v.parse(AppliedStateSchema, readRecord(root) ?? {});
 
 /**
  * Write the record of what was last applied.
@@ -119,7 +96,7 @@ export const updateProfileChecksum = (
 	if (record === null) {
 		return;
 	}
-	const checksum = typeof record.profileChecksum === 'string' ? record.profileChecksum : null;
+	const checksum = v.parse(NullableStringSchema, record.profileChecksum);
 	const updated = update(checksum);
 	if (updated !== checksum) {
 		writeRecord(root, { ...record, profileChecksum: updated });

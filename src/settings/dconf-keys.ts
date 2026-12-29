@@ -1,80 +1,9 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-/** Color schemes supported by the login screen; `default` is dark. */
-export type ColorScheme = 'default' | 'prefer-light';
+import * as v from 'valibot';
 
-/** Clock formats supported by GNOME. */
-export type ClockFormat = '12h' | '24h';
-
-/** Pointer acceleration profiles supported by GNOME. */
-export type AccelProfile = 'default' | 'flat' | 'adaptive';
-
-/** Touchpad event modes supported by GNOME. */
-export type SendEvents = 'enabled' | 'disabled' | 'disabled-on-external-mouse';
-
-/** Power button actions supported by GNOME. */
-export type PowerButtonAction = 'nothing' | 'suspend' | 'hibernate' | 'interactive';
-
-/** Settings stored as GSettings keys in the GDM greeter's dconf database. */
-export interface DconfSettings {
-	/** light or dark menus; the rest of the login screen is always dark */
-	colorScheme: ColorScheme;
-	/** GNOME accent color; distributions may add their own */
-	accentColor: string;
-	/** icon theme name */
-	iconTheme: string;
-	/** cursor theme name */
-	cursorTheme: string;
-	/** cursor size in pixels */
-	cursorSize: number;
-	/** Pango font description, e.g. `Sans 11` */
-	font: string;
-	/** text scaling factor */
-	textScaling: number;
-	/** clock format */
-	clockFormat: ClockFormat;
-	/** show the date in the top bar clock */
-	clockShowDate: boolean;
-	/** show the weekday in the top bar clock */
-	clockShowWeekday: boolean;
-	/** show seconds in the top bar clock */
-	clockShowSeconds: boolean;
-	/** show the battery percentage in the top bar */
-	showBatteryPercentage: boolean;
-	/** show the welcome message */
-	showWelcomeMessage: boolean;
-	/** text of the welcome message */
-	welcomeMessage: string;
-	/** hide the user list */
-	disableUserList: boolean;
-	/** hide the restart buttons */
-	disableRestartButtons: boolean;
-	/** allow fingerprint authentication */
-	enableFingerprint: boolean;
-	/** mouse acceleration profile */
-	mouseAcceleration: AccelProfile;
-	/** natural scrolling for mice */
-	mouseNaturalScroll: boolean;
-	/** mouse pointer speed in the [-1, 1] range */
-	mouseSpeed: number;
-	/** when the touchpad emits events */
-	touchpadSendEvents: SendEvents;
-	/** tap to click */
-	touchpadTapToClick: boolean;
-	/** natural scrolling for touchpads */
-	touchpadNaturalScroll: boolean;
-	/** touchpad pointer speed in the [-1, 1] range */
-	touchpadSpeed: number;
-	/** action taken when the power button is pressed */
-	powerButtonAction: PowerButtonAction;
-	/** seconds of inactivity before the screen turns off, or 0 for never */
-	screenBlankDelay: number;
-	/** seconds of inactivity before suspending on battery power, or 0 for never */
-	batterySuspendDelay: number;
-	/** seconds of inactivity before suspending on AC power, or 0 for never */
-	acSuspendDelay: number;
-}
+import { numberInRange, type EntriesOutput } from '../lib/schemas.ts';
 
 /** Accepted values of the numeric settings that are chosen freely. */
 export const DCONF_RANGES = {
@@ -95,12 +24,6 @@ export interface DconfKey {
 	schema: string;
 	/** name of the key */
 	key: string;
-	/** smallest value accepted in addition to the schema's own range */
-	lower?: number;
-	/** largest value accepted in addition to the schema's own range */
-	upper?: number;
-	/** value rejected even though the schema accepts it */
-	excluded?: string;
 }
 
 /** Settings that GNOME splits into an action and a timeout. */
@@ -115,15 +38,14 @@ const TOUCHPAD = 'org.gnome.desktop.peripherals.touchpad';
 const POWER = 'org.gnome.settings-daemon.plugins.power';
 
 /** Keys of the settings that are stored in a single one each. */
-export const DCONF_KEYS: Record<Exclude<keyof DconfSettings, SuspendSettingId>, DconfKey> = {
-	// the login screen is dark by default
-	colorScheme: { type: 's', schema: INTERFACE, key: 'color-scheme', excluded: 'prefer-dark' },
+export const DCONF_KEYS = {
+	colorScheme: { type: 's', schema: INTERFACE, key: 'color-scheme' },
 	accentColor: { type: 's', schema: INTERFACE, key: 'accent-color' },
 	iconTheme: { type: 's', schema: INTERFACE, key: 'icon-theme' },
 	cursorTheme: { type: 's', schema: INTERFACE, key: 'cursor-theme' },
-	cursorSize: { type: 'i', schema: INTERFACE, key: 'cursor-size', ...DCONF_RANGES.cursorSize },
+	cursorSize: { type: 'i', schema: INTERFACE, key: 'cursor-size' },
 	font: { type: 's', schema: INTERFACE, key: 'font-name' },
-	textScaling: { type: 'd', schema: INTERFACE, key: 'text-scaling-factor', ...DCONF_RANGES.textScaling },
+	textScaling: { type: 'd', schema: INTERFACE, key: 'text-scaling-factor' },
 	clockFormat: { type: 's', schema: INTERFACE, key: 'clock-format' },
 	clockShowDate: { type: 'b', schema: INTERFACE, key: 'clock-show-date' },
 	clockShowWeekday: { type: 'b', schema: INTERFACE, key: 'clock-show-weekday' },
@@ -136,24 +58,24 @@ export const DCONF_KEYS: Record<Exclude<keyof DconfSettings, SuspendSettingId>, 
 	enableFingerprint: { type: 'b', schema: LOGIN_SCREEN_SCHEMA, key: 'enable-fingerprint-authentication' },
 	mouseAcceleration: { type: 's', schema: MOUSE, key: 'accel-profile' },
 	mouseNaturalScroll: { type: 'b', schema: MOUSE, key: 'natural-scroll' },
-	mouseSpeed: { type: 'd', schema: MOUSE, key: 'speed', ...DCONF_RANGES.mouseSpeed },
+	mouseSpeed: { type: 'd', schema: MOUSE, key: 'speed' },
 	touchpadSendEvents: { type: 's', schema: TOUCHPAD, key: 'send-events' },
 	touchpadTapToClick: { type: 'b', schema: TOUCHPAD, key: 'tap-to-click' },
 	touchpadNaturalScroll: { type: 'b', schema: TOUCHPAD, key: 'natural-scroll' },
-	touchpadSpeed: { type: 'd', schema: TOUCHPAD, key: 'speed', ...DCONF_RANGES.touchpadSpeed },
+	touchpadSpeed: { type: 'd', schema: TOUCHPAD, key: 'speed' },
 	powerButtonAction: { type: 's', schema: POWER, key: 'power-button-action' },
 	screenBlankDelay: { type: 'u', schema: 'org.gnome.desktop.session', key: 'idle-delay' },
-};
+} satisfies Record<string, DconfKey>;
 
 /** Keys of the settings that GNOME splits into an action and a timeout. */
 export const SUSPEND_KEYS: Record<SuspendSettingId, { action: DconfKey; timeout: DconfKey }> = {
 	batterySuspendDelay: {
 		action: { type: 's', schema: POWER, key: 'sleep-inactive-battery-type' },
-		timeout: { type: 'i', schema: POWER, key: 'sleep-inactive-battery-timeout', lower: 0 },
+		timeout: { type: 'i', schema: POWER, key: 'sleep-inactive-battery-timeout' },
 	},
 	acSuspendDelay: {
 		action: { type: 's', schema: POWER, key: 'sleep-inactive-ac-type' },
-		timeout: { type: 'i', schema: POWER, key: 'sleep-inactive-ac-timeout', lower: 0 },
+		timeout: { type: 'i', schema: POWER, key: 'sleep-inactive-ac-timeout' },
 	},
 };
 
@@ -188,7 +110,7 @@ export const lookupSchemaKey = ({ schema, key }: DconfKey): Gio.SettingsSchemaKe
  * Convert a value to the type of a dconf key, rounding it for integer types.
  *
  * @param type type of the key
- * @param value value to convert; not trusted
+ * @param value value to convert
  * @returns the variant, or null if the value does not fit the type
  */
 export const createVariant = (type: DconfType, value: unknown): GLib.Variant | null => {
@@ -215,31 +137,108 @@ export const createVariant = (type: DconfType, value: unknown): GLib.Variant | n
 	}
 };
 
-const isValidKeyValue = (definition: DconfKey, value: unknown): boolean => {
-	const { type, lower = -Infinity, upper = Infinity, excluded } = definition;
-	const variant = createVariant(type, value);
-	if (variant === null || (typeof value === 'number' && (value < lower || value > upper))) {
-		return false;
-	}
-	if (excluded !== undefined && value === excluded) {
-		return false;
-	}
-	return lookupSchemaKey(definition)?.range_check(variant) ?? false;
+// #region schemas
+
+const ColorSchemeSchema = v.picklist(['default', 'prefer-light']);
+const ClockFormatSchema = v.picklist(['12h', '24h']);
+const AccelProfileSchema = v.picklist(['default', 'flat', 'adaptive']);
+const SendEventsSchema = v.picklist(['enabled', 'disabled', 'disabled-on-external-mouse']);
+const PowerButtonActionSchema = v.picklist(['nothing', 'suspend', 'hibernate', 'interactive']);
+const DelaySchema = v.pipe(v.number(), v.minValue(0));
+
+/** Color schemes supported by the login screen; `default` is dark. */
+export type ColorScheme = v.InferOutput<typeof ColorSchemeSchema>;
+
+/** Clock formats supported by GNOME. */
+export type ClockFormat = v.InferOutput<typeof ClockFormatSchema>;
+
+/** Pointer acceleration profiles supported by GNOME. */
+export type AccelProfile = v.InferOutput<typeof AccelProfileSchema>;
+
+/** Touchpad event modes supported by GNOME. */
+export type SendEvents = v.InferOutput<typeof SendEventsSchema>;
+
+/** Power button actions supported by GNOME. */
+export type PowerButtonAction = v.InferOutput<typeof PowerButtonActionSchema>;
+
+// the installed GNOME version may lack the key or accept fewer values
+const storedIn = <TSchema extends v.GenericSchema<unknown, boolean | number | string>>(
+	definition: DconfKey,
+	schema: TSchema,
+) => {
+	return v.pipe(
+		schema,
+		v.check((value) => {
+			const variant = createVariant(definition.type, value);
+			return variant !== null && (lookupSchemaKey(definition)?.range_check(variant) ?? false);
+		}),
+	);
 };
 
-/**
- * Check whether a value can be stored for a dconf-backed setting.
- *
- * @param id name of the setting
- * @param value value to check
- * @returns whether the setting exists in the installed GNOME version and accepts the value
- */
-export const isValidDconfValue = (id: string, value: unknown): boolean => {
-	if (isSuspendId(id)) {
-		return isValidKeyValue(SUSPEND_KEYS[id].timeout, value);
-	}
-	return isDconfKeyId(id) && isValidKeyValue(DCONF_KEYS[id], value);
-};
+/** Schemas of the settings stored as GSettings keys in the GDM greeter's dconf database. */
+export const DCONF_SCHEMAS = {
+	/** light or dark menus; the rest of the login screen is always dark */
+	colorScheme: storedIn(DCONF_KEYS.colorScheme, ColorSchemeSchema),
+	/** GNOME accent color; distributions may add their own */
+	accentColor: storedIn(DCONF_KEYS.accentColor, v.string()),
+	/** icon theme name */
+	iconTheme: storedIn(DCONF_KEYS.iconTheme, v.string()),
+	/** cursor theme name */
+	cursorTheme: storedIn(DCONF_KEYS.cursorTheme, v.string()),
+	/** cursor size in pixels */
+	cursorSize: storedIn(DCONF_KEYS.cursorSize, numberInRange(DCONF_RANGES.cursorSize)),
+	/** Pango font description, e.g. `Sans 11` */
+	font: storedIn(DCONF_KEYS.font, v.string()),
+	/** text scaling factor */
+	textScaling: storedIn(DCONF_KEYS.textScaling, numberInRange(DCONF_RANGES.textScaling)),
+	/** clock format */
+	clockFormat: storedIn(DCONF_KEYS.clockFormat, ClockFormatSchema),
+	/** show the date in the top bar clock */
+	clockShowDate: storedIn(DCONF_KEYS.clockShowDate, v.boolean()),
+	/** show the weekday in the top bar clock */
+	clockShowWeekday: storedIn(DCONF_KEYS.clockShowWeekday, v.boolean()),
+	/** show seconds in the top bar clock */
+	clockShowSeconds: storedIn(DCONF_KEYS.clockShowSeconds, v.boolean()),
+	/** show the battery percentage in the top bar */
+	showBatteryPercentage: storedIn(DCONF_KEYS.showBatteryPercentage, v.boolean()),
+	/** show the welcome message */
+	showWelcomeMessage: storedIn(DCONF_KEYS.showWelcomeMessage, v.boolean()),
+	/** text of the welcome message */
+	welcomeMessage: storedIn(DCONF_KEYS.welcomeMessage, v.string()),
+	/** hide the user list */
+	disableUserList: storedIn(DCONF_KEYS.disableUserList, v.boolean()),
+	/** hide the restart buttons */
+	disableRestartButtons: storedIn(DCONF_KEYS.disableRestartButtons, v.boolean()),
+	/** allow fingerprint authentication */
+	enableFingerprint: storedIn(DCONF_KEYS.enableFingerprint, v.boolean()),
+	/** mouse acceleration profile */
+	mouseAcceleration: storedIn(DCONF_KEYS.mouseAcceleration, AccelProfileSchema),
+	/** natural scrolling for mice */
+	mouseNaturalScroll: storedIn(DCONF_KEYS.mouseNaturalScroll, v.boolean()),
+	/** mouse pointer speed in the [-1, 1] range */
+	mouseSpeed: storedIn(DCONF_KEYS.mouseSpeed, numberInRange(DCONF_RANGES.mouseSpeed)),
+	/** when the touchpad emits events */
+	touchpadSendEvents: storedIn(DCONF_KEYS.touchpadSendEvents, SendEventsSchema),
+	/** tap to click */
+	touchpadTapToClick: storedIn(DCONF_KEYS.touchpadTapToClick, v.boolean()),
+	/** natural scrolling for touchpads */
+	touchpadNaturalScroll: storedIn(DCONF_KEYS.touchpadNaturalScroll, v.boolean()),
+	/** touchpad pointer speed in the [-1, 1] range */
+	touchpadSpeed: storedIn(DCONF_KEYS.touchpadSpeed, numberInRange(DCONF_RANGES.touchpadSpeed)),
+	/** action taken when the power button is pressed */
+	powerButtonAction: storedIn(DCONF_KEYS.powerButtonAction, PowerButtonActionSchema),
+	/** seconds of inactivity before the screen turns off, or 0 for never */
+	screenBlankDelay: storedIn(DCONF_KEYS.screenBlankDelay, DelaySchema),
+	/** seconds of inactivity before suspending on battery power, or 0 for never */
+	batterySuspendDelay: storedIn(SUSPEND_KEYS.batterySuspendDelay.timeout, DelaySchema),
+	/** seconds of inactivity before suspending on AC power, or 0 for never */
+	acSuspendDelay: storedIn(SUSPEND_KEYS.acSuspendDelay.timeout, DelaySchema),
+} satisfies Record<keyof typeof DCONF_KEYS | SuspendSettingId, v.GenericSchema>;
+
+/** Settings stored as GSettings keys in the GDM greeter's dconf database. */
+export type DconfSettings = EntriesOutput<typeof DCONF_SCHEMAS>;
+
+// #endregion
 
 /**
  * List the accent colors supported by the installed GNOME version.
@@ -254,7 +253,7 @@ export const listAccentColors = (): string[] => {
 /**
  * Read the settings stored in dconf keys, whichever place the keys are read from.
  *
- * @param readKey function that reads the value of a key; the schema guarantees its type
+ * @param readKey function that reads the value of a key; the GSettings schema guarantees its type
  * @returns value of every dconf-backed setting, as far as `readKey` returned one
  */
 export const readDconfSettings = (readKey: (definition: DconfKey) => unknown): DconfSettings => {
@@ -265,10 +264,11 @@ export const readDconfSettings = (readKey: (definition: DconfKey) => unknown): D
 	for (const [id, { action, timeout }] of Object.entries(SUSPEND_KEYS)) {
 		values[id] = readKey(action) === 'nothing' ? 0 : readKey(timeout);
 	}
-	if (values.colorScheme === DCONF_KEYS.colorScheme.excluded) {
+	// the login screen is dark by default
+	if (values.colorScheme === 'prefer-dark') {
 		values.colorScheme = 'default';
 	}
-	// both tables together cover every key, and the schemas guarantee the value types
+	// DCONF_KEYS and SUSPEND_KEYS together cover every setting, and the GSettings schemas guarantee the types
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	return values as unknown as DconfSettings;
 };

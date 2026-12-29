@@ -1,6 +1,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import * as v from 'valibot';
+
 import { readFile } from './fs.ts';
 
 /**
@@ -19,14 +21,8 @@ export const computeChecksum = (contents: string | Uint8Array): string => {
 	return checksum;
 };
 
-/**
- * Check whether a value has the format of a checksum.
- *
- * @param value value to check
- * @returns whether it could be a result of {@link computeChecksum}
- */
-export const isChecksum = (value: unknown): value is string =>
-	typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+/** Schema for text with the format of a {@link computeChecksum} result. */
+export const ChecksumSchema = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
 
 // the settings window compares images after every change, so avoid hashing unchanged files again
 const checksumCache = new Map<string, { version: string; checksum: string }>();

@@ -18,8 +18,17 @@ describe('requests', () => {
 		expect(parseRequest('{"type":"apply","settings":{"topBarTextColor":"}"},"images":{"other":{}}}')).toEqual(
 			{ type: 'apply', settings: {}, images: {} },
 		);
-		expect(() => parseRequest('{"type":"run"}')).toThrowError('unknown request');
+		expect(() => parseRequest('{"type":"run"}')).toThrowError('malformed request');
 		expect(() => parseRequest('[]')).toThrowError('malformed request');
+	});
+
+	it.each([
+		{ type: 'apply' },
+		{ type: 'apply', settings: {} },
+		{ type: 'apply', settings: [], images: {} },
+		{ type: 'apply', settings: {}, images: null },
+	])('rejects the incomplete request %j', (request) => {
+		expect(() => parseRequest(JSON.stringify(request))).toThrowError('malformed request');
 	});
 
 	it.each(['refresh', 'reset'])('ignores anything else in a %s request', (type) => {

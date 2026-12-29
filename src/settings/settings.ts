@@ -1,14 +1,12 @@
 import GLib from 'gi://GLib';
 
+import * as v from 'valibot';
+
 import { getErrorMessage } from '../lib/errors.ts';
 import { readTextFileIfExists, writeFile } from '../lib/fs.ts';
-import { isRecord } from '../lib/json.ts';
+import { numberInRange, validEntries, type EntriesOutput } from '../lib/schemas.ts';
 
-import { DCONF_RANGES, isValidDconfValue, type DconfSettings } from './dconf-keys.ts';
-
-const BACKGROUND_TYPES = ['default', 'image', 'color'] as const;
-const BACKGROUND_FITS = ['zoom', 'spanned', 'wallpaper'] as const;
-const LOGO_TYPES = ['default', 'image', 'none'] as const;
+import { DCONF_RANGES, DCONF_SCHEMAS, type DconfSettings } from './dconf-keys.ts';
 
 /** Accepted values of the numeric settings that are chosen freely. */
 export const SETTING_RANGES = {
@@ -17,42 +15,54 @@ export const SETTING_RANGES = {
 	backgroundDimming: { lower: 0, upper: 100 },
 } as const;
 
+const BackgroundTypeSchema = v.picklist(['default', 'image', 'color']);
+const BackgroundFitSchema = v.picklist(['zoom', 'spanned', 'wallpaper']);
+const LogoTypeSchema = v.picklist(['default', 'image', 'none']);
+
 /** What is drawn behind the login screen; `default` keeps the stock background. */
-export type BackgroundType = (typeof BACKGROUND_TYPES)[number];
+export type BackgroundType = v.InferOutput<typeof BackgroundTypeSchema>;
 
 /** How a background image is fitted to the monitors. */
-export type BackgroundFit = (typeof BACKGROUND_FITS)[number];
+export type BackgroundFit = v.InferOutput<typeof BackgroundFitSchema>;
 
 /** Which logo is shown on the login screen; `default` keeps the distribution's logo. */
-export type LogoType = (typeof LOGO_TYPES)[number];
+export type LogoType = v.InferOutput<typeof LogoTypeSchema>;
+
+// these end up in stylesheets and configuration files, so the patterns must not let through any syntax
+const AbsolutePathSchema = v.pipe(v.string(), v.regex(/^\/[^\0\r\n]*$/));
+const OpaqueColorSchema = v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/i));
+const ColorSchema = v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i));
+const UserNameSchema = v.pipe(v.string(), v.regex(/^([^\s:/\0-\x1f][^:/\0-\x1f]*)?$/));
+
+const CUSTOM_SCHEMAS = {
+	/** what is drawn behind the login screen */
+	backgroundType: BackgroundTypeSchema,
+	/** path to the background image; used when `backgroundType` is `image` */
+	backgroundImage: AbsolutePathSchema,
+	/** how the background image is fitted to the monitors */
+	backgroundFit: BackgroundFitSchema,
+	/** `#rrggbb` background color; used when `backgroundType` is `color` */
+	backgroundColor: OpaqueColorSchema,
+	/** blur radius of the background image in pixels */
+	backgroundBlur: numberInRange(SETTING_RANGES.backgroundBlur),
+	/** how much the background image is darkened, in percent */
+	backgroundDimming: numberInRange(SETTING_RANGES.backgroundDimming),
+	/** `#rrggbb` or `#rrggbbaa` color of the top bar text and icons */
+	topBarTextColor: ColorSchema,
+	/** `#rrggbb` or `#rrggbbaa` color of the top bar */
+	topBarBackgroundColor: ColorSchema,
+	/** enlarge the welcome message */
+	enlargeWelcomeMessage: v.boolean(),
+	/** which logo is shown */
+	logoType: LogoTypeSchema,
+	/** path to the logo image; used when `logoType` is `image` */
+	logoImage: AbsolutePathSchema,
+	/** user logged in without credentials when GDM starts, or an empty string for nobody */
+	automaticLoginUser: UserNameSchema,
+};
 
 /** Settings applied through something other than a single dconf key. */
-export interface CustomSettings {
-	/** what is drawn behind the login screen */
-	backgroundType: BackgroundType;
-	/** path to the background image; used when `backgroundType` is `image` */
-	backgroundImage: string;
-	/** how the background image is fitted to the monitors */
-	backgroundFit: BackgroundFit;
-	/** `#rrggbb` background color; used when `backgroundType` is `color` */
-	backgroundColor: string;
-	/** blur radius of the background image in pixels */
-	backgroundBlur: number;
-	/** how much the background image is darkened, in percent */
-	backgroundDimming: number;
-	/** `#rrggbb` or `#rrggbbaa` color of the top bar text and icons */
-	topBarTextColor: string;
-	/** `#rrggbb` or `#rrggbbaa` color of the top bar */
-	topBarBackgroundColor: string;
-	/** enlarge the welcome message */
-	enlargeWelcomeMessage: boolean;
-	/** which logo is shown */
-	logoType: LogoType;
-	/** path to the logo image; used when `logoType` is `image` */
-	logoImage: string;
-	/** user logged in without credentials when GDM starts, or an empty string for nobody */
-	automaticLoginUser: string;
-}
+export type CustomSettings = EntriesOutput<typeof CUSTOM_SCHEMAS>;
 
 /** Every setting managed by Doorstep, with a value for each. */
 export interface CompleteSettings extends DconfSettings, CustomSettings {}
@@ -63,61 +73,25 @@ export type SettingId = keyof CompleteSettings;
 /** Settings changed by the user; anything left out keeps its stock value. */
 export type Settings = Partial<CompleteSettings>;
 
-const isOneOf =
-	(choices: readonly string[]) =>
-	(value: unknown): boolean =>
-		typeof value === 'string' && choices.includes(value);
+// settings and the files rendered from them are compared as text, which relies on the order being stable
+/**
+ * Schema that extracts valid settings from an object.
+ *
+ * The result is sorted by name, without any unknown names, invalid values, or keys missing from the installed
+ * GNOME version.
+ */
+export const SettingsSchema = validEntries({ ...DCONF_SCHEMAS, ...CUSTOM_SCHEMAS });
 
-const isInRange =
-	({ lower, upper }: { lower: number; upper: number }) =>
-	(value: unknown): boolean =>
-		typeof value === 'number' && value >= lower && value <= upper;
-
-const isBoolean = (value: unknown): boolean => typeof value === 'boolean';
-
-const isMatching =
-	(pattern: RegExp) =>
-	(value: unknown): boolean =>
-		typeof value === 'string' && pattern.test(value);
-
-const isAbsolutePath = isMatching(/^\/[^\0\r\n]*$/);
-
-const CUSTOM_VALIDATORS: Record<keyof CustomSettings, (value: unknown) => boolean> = {
-	backgroundType: isOneOf(BACKGROUND_TYPES),
-	backgroundImage: isAbsolutePath,
-	backgroundFit: isOneOf(BACKGROUND_FITS),
-	backgroundColor: isMatching(/^#[0-9a-f]{6}$/i),
-	backgroundBlur: isInRange(SETTING_RANGES.backgroundBlur),
-	backgroundDimming: isInRange(SETTING_RANGES.backgroundDimming),
-	topBarTextColor: isMatching(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i),
-	topBarBackgroundColor: isMatching(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i),
-	enlargeWelcomeMessage: isBoolean,
-	logoType: isOneOf(LOGO_TYPES),
-	logoImage: isAbsolutePath,
-	automaticLoginUser: isMatching(/^([^\s:/\0-\x1f][^:/\0-\x1f]*)?$/),
-};
-
-const isCustomSettingId = (id: string): id is keyof CustomSettings => Object.hasOwn(CUSTOM_VALIDATORS, id);
-
-const isValidSetting = (id: string, value: unknown): boolean =>
-	isCustomSettingId(id) ? CUSTOM_VALIDATORS[id](value) : isValidDconfValue(id, value);
+/** Like {@link SettingsSchema}, but treats anything other than an object as empty settings. */
+export const LenientSettingsSchema = v.fallback(SettingsSchema, {});
 
 /**
  * Extract valid settings from untrusted data.
  *
  * @param value parsed JSON
- * @returns settings sorted by name, without any unknown names, invalid values, or keys missing from the
- *   installed GNOME version
+ * @returns settings accepted by {@link SettingsSchema}, or empty settings if the value is not an object
  */
-export const parseSettings = (value: unknown): Settings => {
-	if (!isRecord(value)) {
-		return {};
-	}
-	const valid = Object.entries(value).filter(([id, entry]) => isValidSetting(id, entry));
-
-	// oxlint-disable-next-line unicorn/no-array-sort -- local array
-	return Object.fromEntries(valid.sort(([left], [right]) => (left < right ? -1 : 1)));
-};
+export const parseSettings = (value: unknown): Settings => v.parse(LenientSettingsSchema, value);
 
 /**
  * Default path of the settings file.

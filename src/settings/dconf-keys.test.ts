@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isValidDconfValue, listAccentColors } from './dconf-keys.ts';
+import { listAccentColors } from './dconf-keys.ts';
 import { parseSettings } from './settings.ts';
 
 describe('listAccentColors', () => {
@@ -14,9 +14,9 @@ describe('listAccentColors', () => {
 	});
 });
 
-describe('isValidDconfValue', () => {
+describe('DCONF_SCHEMAS', () => {
 	it('rejects the dark color scheme, which is the default on the login screen', () => {
-		expect(isValidDconfValue('colorScheme', 'prefer-dark')).toBe(false);
-		expect(isValidDconfValue('colorScheme', 'prefer-light')).toBe(true);
+		expect(parseSettings({ colorScheme: 'prefer-dark' })).toEqual({});
+		expect(parseSettings({ colorScheme: 'prefer-light' })).toEqual({ colorScheme: 'prefer-light' });
 	});
 });

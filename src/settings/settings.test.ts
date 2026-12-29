@@ -34,6 +34,12 @@ describe('settings', () => {
 		});
 	});
 
+	it('sorts settings by name', () => {
+		const settings = parseSettings({ logoType: 'none', font: 'Sans 11', backgroundType: 'color' });
+
+		expect(Object.keys(settings)).toEqual(['backgroundType', 'font', 'logoType']);
+	});
+
 	it.each([null, 'text', 42, []])('treats %j as empty', (value) => {
 		expect(parseSettings(value)).toEqual({});
 	});
