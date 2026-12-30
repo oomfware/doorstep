@@ -19,6 +19,7 @@ extension="$destdir$prefix/share/gnome-shell/extensions/doorstep@oomfware.dev"
 policy="$destdir$prefix/share/polkit-1/actions/$id.policy"
 desktop="$destdir$prefix/share/applications/$id.desktop"
 icon="$destdir$prefix/share/icons/hicolor/scalable/apps/$id.svg"
+symbolic_icon="$destdir$prefix/share/icons/hicolor/symbolic/apps/$id-symbolic.svg"
 
 update_icon_cache() {
 	if [ -z "$destdir" ] && command -v gtk-update-icon-cache > /dev/null; then
@@ -32,7 +33,7 @@ if [ "${1:-}" = --uninstall ]; then
 		exit 1
 	fi
 	rm -rf "$lib" "$extension"
-	rm -f "$bin" "$policy" "$desktop" "$icon"
+	rm -f "$bin" "$policy" "$desktop" "$icon" "$symbolic_icon"
 	# a stale cache would hide the icon of a copy installed under another prefix
 	update_icon_cache
 	exit 0
@@ -55,5 +56,6 @@ chmod 644 "$policy"
 install -Dm644 -t "$extension" "$source/extension/extension.js" "$source/extension/metadata.json"
 install -Dm644 "$source/data/$id.desktop" "$desktop"
 install -Dm644 "$source/data/$id.svg" "$icon"
+install -Dm644 "$source/data/$id-symbolic.svg" "$symbolic_icon"
 
 update_icon_cache
